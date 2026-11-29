@@ -10,7 +10,7 @@ saberes de su comunidad, pasa por moderación y se comparte con una licencia que
 
 - **Mapa de México** con los 32 estados y 2,475 municipios (INEGI) y las recetas ubicadas en cada uno.
 - **Búsqueda** por nombre, ingrediente, estado, municipio, región, tipo de platillo, dificultad y tiempo.
-- **Publicación participativa:** solo portadores de saberes publican; un moderador valida antes de que aparezca.
+- **Publicación participativa:** solo portadores de saberes publican; un moderador valida antes de que aparezca, desde la pantalla **Moderación** (`moderacion.html`) o desde la ficha de la receta.
   Al publicar se pide consentimiento informado y se elige la licencia (saber comunitario o CC BY-NC-SA).
 - **Asistente** sin servicios externos: "tengo 200 pesos para 4 personas", "¿dónde se recolecta la hierba santa?".
 - **Costo estimado** de cada receta con precios de referencia (Profeco/SNIIM 2026).

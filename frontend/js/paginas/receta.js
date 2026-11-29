@@ -84,9 +84,21 @@ async function pintarComentarios(id) {
       <article class="comentario">
         ${avatar(c.autor.nombre, 36)}
         <div><strong>${esc(c.autor.nombre)}</strong><time datetime="${c.fechaComentario}">${fecha(c.fechaComentario)}</time>
-        <p>${esc(c.comentario)}</p></div>
+        <p>${esc(c.comentario)}</p>
+        ${sesion.usuario?.tipoUsu === 1 ? `<button class="enlace texto-sm" type="button" data-ocultar="${c.idComentario}">${icon("eye-off", 14)} Ocultar comentario</button>` : ""}</div>
       </article>`).join("") || `<p class="texto-sm">Aún no hay comentarios. ¡Sé la primera persona en compartir cómo te quedó!</p>`}
     ${form}`;
+  // El moderador oculta comentarios inapropiados (CU13): dejan de mostrarse a todos.
+  caja.querySelectorAll("[data-ocultar]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      await api(`/comentarios/${b.dataset.ocultar}`, { metodo: "PATCH", cuerpo: { estadoComentario: "oculto" } });
+      pintarComentarios(id);
+    } catch (err) {
+      b.disabled = false;
+      b.textContent = err.message;
+    }
+  }));
   caja.querySelector("[data-comentar]")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector("button");
@@ -117,10 +129,21 @@ async function iniciar() {
   const nombreAutor = r.autor.nombre;
   const primerNombre = nombreAutor.split(" ")[0];
   const credito = creditoFoto(r.urlImagen);
-  const aviso = r.estadoValidacion !== "validada"
-    ? `<div class="alerta alerta--ok">${r.estadoValidacion === "rechazada"
-        ? "Esta receta necesita cambios antes de publicarse. Solo tú la puedes ver."
-        : "Esta receta está en revisión. Solo tú y el equipo de SIGEPA la pueden ver por ahora."}</div>` : "";
+  const esModerador = sesion.usuario?.tipoUsu === 1;
+  const aviso = r.estadoValidacion === "validada" ? ""
+    : esModerador
+      ? `<div class="alerta alerta--ok mod-barra" data-mod-barra>
+           <span>${r.estadoValidacion === "rechazada" ? "Receta rechazada. Puedes aprobarla si ya cumple." : "Receta en revisión. Revísala y decide."}
+             ${r.consentimiento === false ? " <b>No tiene consentimiento: no se puede aprobar.</b>" : ""}</span>
+           <span class="mod-barra__acciones">
+             <button class="btn btn--primario" type="button" data-moderar="validada"${r.consentimiento === false ? " disabled" : ""}>${icon("check", 18)}Aprobar y publicar</button>
+             ${r.estadoValidacion === "pendiente" ? `<button class="btn btn--rechazar" type="button" data-moderar="rechazada">${icon("x", 18)}Rechazar</button>` : ""}
+             <a class="btn btn--secundario" href="moderacion.html">${icon("list-checks", 18)}Volver a la cola</a>
+           </span>
+         </div>`
+      : `<div class="alerta alerta--ok">${r.estadoValidacion === "rechazada"
+          ? "Esta receta necesita cambios antes de publicarse. Solo tú la puedes ver."
+          : "Esta receta está en revisión. Solo tú y el equipo de SIGEPA la pueden ver por ahora."}</div>`;
 
   main.innerHTML = `
     ${ruta([["Inicio", "index.html"], [estado, `estado.html?id=${r.estado.idEstado}`], [r.nombreReceta]])}
@@ -246,6 +269,29 @@ async function iniciar() {
   main.querySelector("[data-cocinar]").addEventListener("click", () => abrirModoCocina(r, { ingredientes: textosIngredientes(r, porciones) }));
   main.querySelector("[data-menos]")?.addEventListener("click", () => cambiar(-1));
   main.querySelector("[data-mas]")?.addEventListener("click", () => cambiar(1));
+
+  // Moderación desde la ficha (solo moderador y receta no validada).
+  main.querySelector("[data-mod-barra]")?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-moderar]");
+    if (!btn) return;
+    const barra = e.currentTarget;
+    if (btn.dataset.moderar === "rechazada" && !btn.dataset.confirmar) {
+      btn.dataset.confirmar = "1";
+      btn.innerHTML = `${icon("x", 18)}Confirmar rechazo`;
+      return;
+    }
+    barra.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    const volver = `<a class="btn btn--secundario" href="moderacion.html">${icon("list-checks", 18)}Volver a la cola</a>`;
+    try {
+      await api(`/recetas/${id}/validacion`, { metodo: "PATCH", cuerpo: { estadoValidacion: btn.dataset.moderar } });
+      barra.innerHTML = btn.dataset.moderar === "validada"
+        ? `<span>Receta aprobada: ya aparece en el mapa y en la búsqueda.</span>${volver}`
+        : `<span>Receta rechazada: solo su autor la ve hasta que la corrija.</span>${volver}`;
+    } catch (err) {
+      barra.className = "alerta alerta--error mod-barra";
+      barra.innerHTML = `<span>${esc(err.message)}</span>${volver}`;
+    }
+  });
 
   pintarComentarios(id);
 
