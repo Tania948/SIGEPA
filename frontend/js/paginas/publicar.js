@@ -268,13 +268,18 @@ function llenar(d) {
 }
 
 /* ---------- Lista "Antes de publicar" ---------- */
+/** Números de los pasos escritos con menos de 3 caracteres (la API los rechaza). */
+const pasosCortos = () => [...cajaPasos.children]
+  .map((f, i) => ({ n: i + 1, t: $("[data-texto]", f).value.trim() }))
+  .filter((p) => p.t && p.t.length < 3).map((p) => p.n);
+
 function revisar() {
   const d = leer();
   const ok = {
     historia: d.nombreReceta.length >= 3 && d.descripcion.length >= 20,
     foto: Boolean(d.urlImagen),
     lugar: Boolean(d.idEstado && d.cveMun && d.localidad),
-    pasos: d.ingredientes.some((i) => i.nombre && i.cantidad) && d.pasos.length > 0,
+    pasos: d.ingredientes.some((i) => i.nombre && i.cantidad) && d.pasos.length > 0 && !pasosCortos().length,
     detalles: Boolean(d.porciones && d.tiempoTotal),
   };
   Object.entries(ok).forEach(([k, v]) => $(`[data-r="${k}"]`).classList.toggle("cumple", v));
@@ -302,7 +307,9 @@ form.addEventListener("submit", async (e) => {
   if (!ok.historia) faltan.push("el nombre y una descripción de al menos 20 caracteres");
   if (!ok.foto) faltan.push("una fotografía");
   if (!ok.lugar) faltan.push("el estado, el municipio y la localidad");
-  if (!ok.pasos) faltan.push("ingredientes con cantidad y al menos un paso");
+  const cortos = pasosCortos();
+  if (cortos.length) faltan.push(`al menos 3 caracteres en ${cortos.length > 1 ? "los pasos" : "el paso"} ${cortos.join(", ")}`);
+  else if (!ok.pasos) faltan.push("ingredientes con cantidad y al menos un paso");
   if (!ok.detalles) faltan.push("porciones y tiempo total");
   if (!d.dificultad || !d.tipoPlatillo) faltan.push("la dificultad y el tipo de platillo");
   if (!form.consentimiento.checked || !form.propia.checked || !form.terminos.checked) faltan.push("aceptar las tres casillas finales");

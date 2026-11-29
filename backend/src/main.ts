@@ -1,10 +1,11 @@
 import 'reflect-metadata';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { BadRequestException, Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { mkdirSync } from 'fs';
 import helmet from 'helmet';
+import { mensajesValidacion } from './common/utils/validacion';
 import { configuracion } from './config/configuracion';
 import { prepararBaseDeDatos } from './database/preparar-base';
 
@@ -49,7 +50,11 @@ async function arrancar() {
     hsts: produccion,
   }));
   app.use(compression());
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true, transform: true,
+    // Mensajes en español y con el número de paso o ingrediente, en vez de «pasos.0.texto must be…».
+    exceptionFactory: (errores) => new BadRequestException(mensajesValidacion(errores)),
+  }));
   app.enableShutdownHooks();
   await app.listen(cfg.puerto, '0.0.0.0');
   log.log(`Listo en http://localhost:${cfg.puerto} (${cfg.entorno})`);
