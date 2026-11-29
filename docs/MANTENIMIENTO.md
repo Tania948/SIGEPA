@@ -69,6 +69,15 @@ ficha.
 Sube el número de `VERSION` en `frontend/sw.js`. Así los navegadores que ya instalaron la app descargan los
 archivos nuevos en lugar de usar los guardados.
 
+Cómo llega un cambio al navegador:
+
+- El servidor manda HTML, JS, CSS y JSON con `Cache-Control: no-cache`: el navegador pregunta en cada visita
+  y, si el archivo no cambió, recibe un 304 sin contenido. Imágenes, fuentes y `vendor/` se guardan 7 días.
+- Con la `VERSION` nueva, el service worker nuevo se instala, borra las cachés anteriores y toma el control;
+  `js/nucleo/pwa.js` detecta el cambio y recarga la página una vez, ya con los archivos nuevos.
+- Si alguien sigue viendo la versión anterior: recarga forzada (Ctrl + Shift + R) o, en las herramientas del
+  navegador, Aplicación → Almacenamiento → Borrar datos del sitio (también cierra la sesión).
+
 ## Variables de entorno
 
 | Variable | Uso |

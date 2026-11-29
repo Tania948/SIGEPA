@@ -3,7 +3,18 @@ let avisoInstalar = null;
 
 export function registrarPwa() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("/sw.js").catch(() => { /* el sitio funciona igual sin él */ });
+    // Si ya había un service worker y uno nuevo toma el control (hubo despliegue), se recarga una vez
+    // para que la página use los archivos nuevos y no la copia anterior.
+    const habiaControlador = Boolean(navigator.serviceWorker.controller);
+    let recargando = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!habiaControlador || recargando) return;
+      recargando = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
+      .then((reg) => reg.update())
+      .catch(() => { /* el sitio funciona igual sin él */ });
   }
   const pintarConexion = () => {
     let aviso = document.querySelector("[data-sin-conexion]");
