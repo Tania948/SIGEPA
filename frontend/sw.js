@@ -3,7 +3,7 @@
 //
 // Mantenimiento: cambia VERSION en cada despliegue que modifique archivos del front;
 // así los navegadores descartan la copia anterior.
-const VERSION = "sigepa-2026-11-29";
+const VERSION = "sigepa-2026-11-29b";
 const BASE = [
   "/", "/index.html", "/recetas.html", "/receta.html", "/temporadas.html", "/sin-conexion.html",
   "/css/styles.css", "/css/fuentes.css", "/assets/img/logo-sigepa.png", "/assets/img/icono-192.png",
@@ -26,7 +26,7 @@ self.addEventListener("activate", (e) => {
 async function redPrimero(req) {
   const cache = await caches.open(VERSION);
   try {
-    const res = await fetch(req);
+    const res = await fetch(req, { cache: "no-cache" });
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch {
@@ -41,7 +41,8 @@ async function redPrimero(req) {
 async function cacheConActualizacion(req) {
   const cache = await caches.open(VERSION);
   const guardada = await cache.match(req);
-  const red = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => guardada);
+  // cache: "no-cache" obliga a revalidar con el servidor en lugar de tomar la copia del navegador.
+  const red = fetch(req, { cache: "no-cache" }).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => guardada);
   return guardada || red;
 }
 

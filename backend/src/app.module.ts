@@ -24,6 +24,18 @@ const cfg = configuracion();
  * Composición de la aplicación. Cada carpeta de src/modulos es un módulo de dominio con su
  * controlador (rutas HTTP), servicio (reglas) y DTOs (validación). Ver docs/ARQUITECTURA.md.
  */
+/**
+ * Caché del front. HTML, JS, CSS, JSON y sw.js se revalidan en cada visita (no-cache + ETag: si no
+ * cambiaron, el servidor responde 304 sin cuerpo), para que un despliegue se vea de inmediato.
+ * Imágenes, fuentes y librerías de vendor no cambian entre despliegues y se guardan 7 días.
+ */
+function cabecerasFront(produccion: boolean) {
+  return (res: { setHeader(nombre: string, valor: string): void }, ruta: string) => {
+    const cambiaEnCadaDespliegue = /\.(html|js|css|json|webmanifest)$/.test(ruta) && !ruta.includes('/vendor/');
+    res.setHeader('Cache-Control', !produccion || cambiaEnCadaDespliegue ? 'no-cache' : 'public, max-age=604800');
+  };
+}
+
 @Module({
   imports: [
     TypeOrmModule.forRoot(opcionesTypeOrm(cfg.db)),
@@ -32,7 +44,7 @@ const cfg = configuracion();
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
     ServeStaticModule.forRoot(
       { rootPath: cfg.carpetaSubidas, serveRoot: '/uploads' },
-      { rootPath: cfg.carpetaFrontend, exclude: ['/api/(.*)'], serveStaticOptions: { maxAge: cfg.entorno === 'production' ? 3600_000 : 0 } },
+      { rootPath: cfg.carpetaFrontend, exclude: ['/api/(.*)'], serveStaticOptions: { setHeaders: cabecerasFront(cfg.entorno === 'production') } },
     ),
     AuthModule, UsuariosModule, RecetasModule, ComentariosModule, EstadosModule, ArchivosModule,
     FavoritosModule, AsistenteModule, TemporadasModule, DatosAbiertosModule, SaludModule,
