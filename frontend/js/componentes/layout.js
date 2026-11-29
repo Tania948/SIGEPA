@@ -42,6 +42,7 @@ function htmlNav(activa) {
            <a href="mi-perfil.html">${icon("user-round", 18)} Mi perfil / Mis recetas</a>
            <a href="publicar.html">${icon("circle-plus", 18)} Publicar receta</a>
            <a href="mi-perfil.html?pestana=favoritos">${icon("bookmark", 18)} Mis favoritos</a>
+           ${u.tipoUsu === 1 ? `<a href="moderacion.html">${icon("shield-check", 18)} Moderación</a>` : ""}
            <button type="button" data-salir>${icon("log-out", 18)} Cerrar sesión</button>
          </div>
        </div>`
@@ -100,6 +101,7 @@ function htmlMenu(activa) {
         ${d("publicar.html", "circle-plus", "Publicar receta", "publicar")}
         ${d("mi-perfil.html", "user-round", "Mi perfil / Mis recetas", "perfil")}
         ${d("mi-perfil.html?pestana=favoritos", "bookmark", "Mis favoritos", "favoritos")}
+        ${u?.tipoUsu === 1 ? d("moderacion.html", "shield-check", "Moderación", "moderacion") : ""}
         ${d("sobre.html", "info", "Quiénes somos", "sobre")}
       </div>
       <hr class="separador">

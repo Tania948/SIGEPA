@@ -87,6 +87,7 @@ export function serializarReceta(r: Receta) {
     lengua: r.lengua?.nomLengua ?? null,
     licencia,
     licenciaTexto: LICENCIAS[licencia],
+    consentimiento: r.consentimiento,
     fechaRegistro: r.fechaRegistro,
     estadoValidacion: r.estadoValidacion,
     urlImagen: r.urlImagen,

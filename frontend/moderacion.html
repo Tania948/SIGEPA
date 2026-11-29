@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moderación · SIGEPA MX</title>
+  <link rel="icon" href="assets/img/logo-sigepa.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#263b32">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="contenedor pagina" style="gap:28px">
+    <div data-ruta></div>
+
+    <div class="coleccion-encabezado">
+      <div>
+        <p class="eyebrow">MODERACIÓN · CU13</p>
+        <h1 class="titulo-lg">Recetas por revisar</h1>
+        <p class="texto" data-contador>Cargando la cola…</p>
+      </div>
+      <button class="btn btn--secundario" type="button" data-actualizar><i data-icon="rotate-ccw"></i>Actualizar</button>
+    </div>
+
+    <section class="panel panel--crema mod-guia" aria-label="Qué revisar">
+      <p class="eyebrow eyebrow--gris">ANTES DE APROBAR, REVISA</p>
+      <ul>
+        <li><i data-icon="heart-handshake" data-size="18"></i><span><b>Consentimiento:</b> la comunidad aceptó compartir la receta. Sin él, la base no permite aprobarla.</span></li>
+        <li><i data-icon="map-pin" data-size="18"></i><span><b>Ubicación:</b> solo localidad y municipio; nunca domicilios ni zonas de recolección (RF12).</span></li>
+        <li><i data-icon="user-round" data-size="18"></i><span><b>Atribución:</b> el saber se presenta como de su portador o comunidad.</span></li>
+        <li><i data-icon="list-checks" data-size="18"></i><span><b>Contenido:</b> ingredientes y pasos claros, lenguaje respetuoso y foto con licencia libre.</span></li>
+      </ul>
+      <p class="texto-sm">Al aprobar, la receta aparece en el mapa y la búsqueda. Al rechazar, solo su autor la ve; cuando la corrige, regresa a esta cola.</p>
+    </section>
+
+    <div class="alerta" hidden data-alerta role="status"></div>
+    <div class="mod-lista" data-cola></div>
+  </main>
+
+  <script type="module" src="js/paginas/moderacion.js"></script>
+</body>
+</html>

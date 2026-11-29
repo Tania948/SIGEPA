@@ -1103,3 +1103,33 @@ body.sin-scroll { overflow: hidden; }
 .pie__instalar { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .receta-portada__foto.foto-caida, .sobre-hero figure.foto-caida { min-height: 430px; border-radius: var(--r-xl); }
 .acceso__imagen.foto-caida { min-height: 100%; }
+
+/* ---------- Moderación (moderacion.html y barra en la ficha de receta) ---------- */
+.mod-guia { padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; }
+.mod-guia ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
+.mod-guia li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--c-tinta); }
+.mod-guia li svg { flex: none; margin-top: 2px; color: var(--c-verde); }
+.mod-lista { display: flex; flex-direction: column; gap: 18px; }
+.mod-item { display: grid; grid-template-columns: 200px minmax(0, 1fr) 230px; gap: 26px; padding: 20px; align-items: start; transition: opacity .25s, transform .25s; }
+.mod-item--saliendo { opacity: 0; transform: translateX(24px); }
+.mod-item__foto { display: block; width: 200px; aspect-ratio: 4 / 3; border-radius: var(--r-lg); overflow: hidden; background: var(--c-crema); }
+.mod-item__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mod-item__info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mod-item__titulo { font-family: var(--f-serif); font-weight: 400; font-size: 26px; line-height: 1.2; color: var(--c-tinta); }
+.mod-item__desc { font-size: 14px; line-height: 1.55; color: var(--c-tinta); }
+.mod-datos { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.mod-datos li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.mod-dato--ok { color: var(--c-verde); }
+.mod-dato--falta { color: var(--c-terracota); font-weight: 600; }
+.mod-item__acciones { display: flex; flex-direction: column; gap: 10px; }
+.mod-item__acciones .btn { justify-content: center; width: 100%; }
+.btn--rechazar { background: var(--c-blanco); color: var(--c-terracota); border-color: #ecc9bd; }
+.btn--rechazar:hover { border-color: var(--c-terracota); }
+.mod-item__acciones .btn:disabled { opacity: .55; cursor: not-allowed; }
+.mod-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.mod-barra__acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 960px) {
+  .mod-guia ul { grid-template-columns: 1fr; }
+  .mod-item { grid-template-columns: 1fr; }
+  .mod-item__foto { width: 100%; }
+}
