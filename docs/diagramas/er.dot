@@ -1,5 +1,5 @@
 digraph ER {
-graph [rankdir=TB, splines=spline, nodesep=0.35, ranksep=0.7, fontname="Arial", bgcolor="white", pad=0.2];
+graph [rankdir=LR, splines=spline, nodesep=0.35, ranksep=0.7, fontname="Arial", bgcolor="white", pad=0.2];
 node [shape=plain, fontname="Arial", fontsize=11];
 edge [color="#7a3b1d", fontname="Arial", fontsize=9, fontcolor="#5a3a28", arrowsize=0.8, penwidth=1.1];
 TIPO_USUARIO [label=<<table border="1" cellborder="1" cellspacing="0" cellpadding="3" color="#7a3b1d"><tr><td colspan="4" bgcolor="#f3e6d4"><b>TIPO_USUARIO</b></td></tr><tr><td align="left" bgcolor="#ffffff">TINYINT</td><td align="left" bgcolor="#ffffff">idTipo</td><td bgcolor="#ffffff">PK</td><td align="left" bgcolor="#ffffff"></td></tr><tr><td align="left" bgcolor="#faf6ef">VARCHAR</td><td align="left" bgcolor="#faf6ef">nomTipo</td><td bgcolor="#faf6ef">UK</td><td align="left" bgcolor="#faf6ef">NOT NULL</td></tr><tr><td align="left" bgcolor="#ffffff">VARCHAR</td><td align="left" bgcolor="#ffffff">descripcion</td><td bgcolor="#ffffff"></td><td align="left" bgcolor="#ffffff">NOT NULL</td></tr></table>>];

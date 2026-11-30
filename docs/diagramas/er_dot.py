@@ -12,7 +12,7 @@ for m in re.finditer(r'(\w+) \{\n(.*?)\n    \}',src,re.S):
 rels=re.findall(r'^\s+(\w+) (\S\S)--(\S\S) (\w+) : "([^"]+)"',src,re.M)
 NEW={'RECOLECTOR','INVESTIGADOR','REGISTRO_TEMPORADA','ALERTA_INGREDIENTE','REGISTRO_ASISTIDO','UBICACION_RESTRINGIDA'}
 def esc(s): return s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
-out=['digraph ER {','graph [rankdir=TB, splines=spline, nodesep=0.35, ranksep=0.7, fontname="Arial", bgcolor="white", pad=0.2];',
+out=['digraph ER {','graph [rankdir=LR, splines=spline, nodesep=0.35, ranksep=0.7, fontname="Arial", bgcolor="white", pad=0.2];',
  'node [shape=plain, fontname="Arial", fontsize=11];','edge [color="#7a3b1d", fontname="Arial", fontsize=9, fontcolor="#5a3a28", arrowsize=0.8, penwidth=1.1];']
 for e,rows in ents.items():
     head='#e9d3b8' if e in NEW else '#f3e6d4'
