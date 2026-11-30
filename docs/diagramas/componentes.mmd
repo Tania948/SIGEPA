@@ -1,0 +1,26 @@
+flowchart TB
+  subgraph CL["Cliente · navegador o PWA instalada"]
+    direction LR
+    PAG["17 páginas HTML + js/paginas<br/>menú y paneles según el rol"] --> COMP["Componentes<br/>mapa · asistente<br/>modo cocina · dictado"] --> NUC["Núcleo<br/>api · idioma · fotos<br/>pwa · local · roles"]
+    SW["Service Worker<br/>caché sin conexión"]
+  end
+  subgraph API["Servidor · NestJS 10 sobre Node.js"]
+    direction LR
+    EST["ServeStatic<br/>front y /uploads"]
+    MID["Middleware<br/>helmet · compresión<br/>límite de peticiones<br/>ValidationPipe"] --> MOD["Módulos (controller → service → dto)<br/>auth · usuarios · favoritos · recetas<br/>comentarios · estados · archivos · asistente<br/>temporadas y registros · alertas · administración<br/>investigación · datos-abiertos · salud"]
+    MOD --> SEG["common/seguridad<br/>JWT · 6 roles · guardias que<br/>leen el rol en la base"]
+    MOD --> DOM["dominio<br/>costos · temporadas<br/>catálogo de ingredientes"]
+    MOD --> DAT["database<br/>entidades TypeORM<br/>conexión · preparación · roles.sql"]
+  end
+  BD[("MySQL 8 / TiDB Cloud<br/>18 tablas · 2 vistas")]
+  subgraph EXT["Servicios externos sin llave"]
+    direction LR
+    OSM["OpenStreetMap / Esri<br/>mosaicos del mapa"]
+    WM["Wikimedia Commons<br/>fotografías"]
+    WS["Web Speech API<br/>(del navegador)"]
+  end
+  NUC -- "HTTPS · JSON /api" --> MID
+  PAG -- "HTML · CSS · JS" --> EST
+  NUC -.- SW
+  DAT -- "mysql2 · TLS" --> BD
+  COMP -.-> EXT

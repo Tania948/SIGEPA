@@ -1,0 +1,168 @@
+
+erDiagram
+    TIPO_USUARIO ||--o{ USUARIO : "clasifica"
+    ESTADO ||--o{ MUNICIPIO : "contiene"
+    ESTADO ||--o{ REGION : "se divide en"
+    MUNICIPIO ||--o{ RECETA : "es origen de"
+    REGION |o--o{ RECETA : "ubica"
+    LENGUA |o--o{ RECETA : "nombra"
+    USUARIO ||--o{ RECETA : "comparte"
+    RECETA ||--|{ RECETA_INGREDIENTE : "lleva"
+    INGREDIENTE ||--o{ RECETA_INGREDIENTE : "se usa en"
+    RECETA ||--|{ PASO : "se prepara con"
+    RECETA ||--o{ COMENTARIO : "recibe"
+    USUARIO ||--o{ COMENTARIO : "escribe"
+    USUARIO ||--o{ FAVORITO : "guarda"
+    RECETA ||--o{ FAVORITO : "es guardada"
+    USUARIO ||--o| RECOLECTOR : "es"
+    USUARIO ||--o| INVESTIGADOR : "es"
+    ESTADO ||--o{ RECOLECTOR : "trabaja en"
+    USUARIO ||--o{ REGISTRO_TEMPORADA : "registra"
+    INGREDIENTE ||--o{ REGISTRO_TEMPORADA : "se obtiene"
+    ESTADO ||--o{ REGISTRO_TEMPORADA : "ubica"
+    INGREDIENTE ||--o{ ALERTA_INGREDIENTE : "tiene"
+    ESTADO |o--o{ ALERTA_INGREDIENTE : "aplica en"
+    USUARIO ||--o{ ALERTA_INGREDIENTE : "publica"
+    RECETA ||--o| REGISTRO_ASISTIDO : "se registró por"
+    RECETA ||--o| UBICACION_RESTRINGIDA : "oculta su punto"
+    USUARIO ||--o{ UBICACION_RESTRINGIDA : "restringe"
+
+    TIPO_USUARIO {
+        TINYINT idTipo PK
+        VARCHAR nomTipo UK "NOT NULL"
+        VARCHAR descripcion "NOT NULL"
+    }
+    ESTADO {
+        TINYINT idEstado PK "clave INEGI 1-32"
+        VARCHAR nomEstado UK "NOT NULL"
+    }
+    MUNICIPIO {
+        CHAR cveMun PK "5 dígitos INEGI"
+        TINYINT idEstado FK "NOT NULL"
+        VARCHAR nomMunicipio "NOT NULL"
+    }
+    REGION {
+        INT idRegion PK
+        TINYINT idEstado FK "UNIQUE con nomRegion"
+        VARCHAR nomRegion "NOT NULL"
+    }
+    LENGUA {
+        INT idLengua PK
+        VARCHAR nomLengua UK "NOT NULL"
+    }
+    INGREDIENTE {
+        INT idIngrediente PK
+        VARCHAR nomIngrediente UK "NOT NULL"
+    }
+    USUARIO {
+        INT idUs PK
+        VARCHAR usuario UK "NOT NULL"
+        VARCHAR contrasenia "hash bcrypt"
+        VARCHAR nombre "NOT NULL"
+        VARCHAR apPat "NOT NULL"
+        VARCHAR apMat
+        TINYINT tipoUsu FK "NOT NULL"
+        VARCHAR email UK "NOT NULL"
+    }
+    RECETA {
+        INT idReceta PK
+        INT idUsuario FK "NOT NULL"
+        CHAR cveMun FK "NOT NULL"
+        INT idRegion FK
+        INT idLengua FK
+        VARCHAR nombreReceta "NOT NULL"
+        VARCHAR nombreLengua
+        TEXT descripcion "NOT NULL"
+        TINYINT porciones "1-200"
+        SMALLINT tiempoTotal "1-4320 min"
+        VARCHAR dificultad "CHECK"
+        VARCHAR tipoPlatillo "CHECK"
+        VARCHAR localidad "NOT NULL"
+        DECIMAL latitud "14 a 33"
+        DECIMAL longitud "-119 a -86"
+        TEXT historia
+        TEXT consejo
+        VARCHAR urlImagen
+        VARCHAR licencia "CHECK"
+        BOOLEAN consentimiento "NOT NULL"
+        DATETIME fechaRegistro "NOT NULL"
+        VARCHAR estadoValidacion "CHECK"
+    }
+    RECETA_INGREDIENTE {
+        INT idReceta PK, FK
+        INT idIngrediente PK, FK
+        TINYINT orden "UNIQUE por receta"
+        DECIMAL cantidad "mayor a 0 o NULL"
+        VARCHAR unidad
+        VARCHAR nota
+    }
+    PASO {
+        INT idReceta PK, FK
+        TINYINT numPaso PK "1 o más"
+        VARCHAR titulo
+        TEXT texto "NOT NULL"
+    }
+    COMENTARIO {
+        INT idComentario PK
+        INT idReceta FK "NOT NULL"
+        INT idUsuario FK "NOT NULL"
+        TEXT comentario "NOT NULL"
+        DATETIME fechaComentario "NOT NULL"
+        VARCHAR estadoComentario "CHECK"
+    }
+    FAVORITO {
+        INT idUs PK, FK
+        INT idReceta PK, FK
+        DATETIME fechaFavorito "NOT NULL"
+    }
+    RECOLECTOR {
+        INT idUs PK,FK
+        TINYINT idEstado FK "NOT NULL"
+        VARCHAR zonaTrabajo "NOT NULL"
+    }
+    INVESTIGADOR {
+        INT idUs PK,FK
+        VARCHAR institucion "NOT NULL"
+    }
+    REGISTRO_TEMPORADA {
+        INT idRegistro PK
+        INT idUs FK "NOT NULL"
+        INT idIngrediente FK "NOT NULL"
+        TINYINT idEstado FK "NOT NULL"
+        VARCHAR tipoObtencion "CHECK"
+        TINYINT mesInicio "1-12"
+        TINYINT mesFin "1-12"
+        VARCHAR donde "NOT NULL"
+        VARCHAR cuidado
+        VARCHAR fuente "NOT NULL"
+        DATE fechaVerificacion "NOT NULL"
+        DATETIME fechaRegistro "NOT NULL"
+        VARCHAR estadoValidacion "CHECK"
+    }
+    ALERTA_INGREDIENTE {
+        INT idAlerta PK
+        INT idIngrediente FK "NOT NULL"
+        TINYINT idEstado FK "NULL = nacional"
+        VARCHAR nivelRiesgo "CHECK"
+        TINYINT mesInicioVeda "1-12"
+        TINYINT mesFinVeda "1-12"
+        VARCHAR motivo "NOT NULL"
+        VARCHAR fuente "NOT NULL"
+        DATE fechaVerificacion "NOT NULL"
+        BOOLEAN activa "NOT NULL"
+        INT idUs FK "NOT NULL"
+        DATETIME fechaRegistro "NOT NULL"
+    }
+    REGISTRO_ASISTIDO {
+        INT idReceta PK,FK
+        VARCHAR nombrePortador "NOT NULL"
+        VARCHAR comunidad "NOT NULL"
+        VARCHAR medioConsentimiento "CHECK"
+        DATE fechaConsentimiento "NOT NULL"
+    }
+    UBICACION_RESTRINGIDA {
+        INT idReceta PK,FK
+        VARCHAR motivo "NOT NULL"
+        INT idUs FK "NOT NULL"
+        DATETIME fecha "NOT NULL"
+    }

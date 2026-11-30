@@ -77,7 +77,7 @@ export class TemporadasController {
         const cat = identificar(r.ingrediente);
         const nom = r.ingrediente.charAt(0).toUpperCase() + r.ingrediente.slice(1);
         return {
-          id: `registro-${r.idRegistro}`, nombre: nom, tipo: r.tipoTexto, temporada: r.temporada,
+          id: `registro-${r.idRegistro}`, idCatalogo: cat?.id ?? null, nombre: nom, tipo: r.tipoTexto, temporada: r.temporada,
           todoElAnio: r.temporada === 'Todo el año', donde: r.donde, cuidado: r.cuidado,
           estados: [{ idEstado: r.idEstado, nomEstado: r.nomEstado ?? nombre(r.idEstado) }],
           recetas: recetasQueUsan(cat?.id ?? null, r.ingrediente),
@@ -86,7 +86,17 @@ export class TemporadasController {
         };
       });
 
-    const ingredientes = [...deComunidad, ...delCatalogo]
+    // Si el registro es de un ingrediente que el catálogo ya muestra en ese estado, se une a su tarjeta
+    // (con el crédito del recolector) en lugar de repetir el ingrediente.
+    const nuevos = deComunidad.filter((r) => {
+      const item = r.idCatalogo ? delCatalogo.find((i) => i.id === r.idCatalogo) : undefined;
+      if (!item || !item.estados.some((e) => e.idEstado === r.estados[0].idEstado)) return true;
+      item.registro ??= r.registro;
+      for (const al of r.alertas) if (!item.alertas.some((x) => x.idAlerta === al.idAlerta)) item.alertas.push(al);
+      if (idEstado) { item.donde = r.donde; item.cuidado = r.cuidado ?? item.cuidado; item.tipo = r.tipo; item.temporada = r.temporada; }
+      return false;
+    });
+    const ingredientes = [...nuevos.map(({ idCatalogo, ...r }) => r), ...delCatalogo]
       // Primero lo que es propio de este mes (no todo el año) y lo que se recolecta
       .sort((a, b) => Number(a.todoElAnio) - Number(b.todoElAnio) || Number(b.tipo === 'Recolección') - Number(a.tipo === 'Recolección'));
     return {
