@@ -1,6 +1,7 @@
 // Componentes reutilizables: tarjeta de receta, favoritos, menús desplegables, paginación y mensajes.
 import { tamanoFoto } from "../nucleo/fotos.js";
 import { esc, sesion } from "../nucleo/api.js";
+import { ROLES as ROLES_UI } from "../nucleo/roles.js";
 import { icon } from "../nucleo/icons.js";
 import { favoritos } from "../nucleo/local.js";
 
@@ -57,8 +58,10 @@ export function tarjetaReceta(r, { modo = "publica", enlaceEditar } = {}) {
   }
   const [textoEtiqueta, claseEtiqueta] = modo === "propia" ? ETIQUETAS[r.estadoValidacion] ?? [] : [];
   const etiqueta = textoEtiqueta ? `<span class="tarjeta__etiqueta ${claseEtiqueta}">${textoEtiqueta}</span>` : "";
-  const autor = r.autor?.nombre
-    ? `<p class="tarjeta__autor">Por <a href="perfil.html?id=${r.autor.idUs}">${esc(r.autor.nombre)}</a></p>` : "";
+  // Registro asistido: el saber es del portador o portadora; la cuenta autora solo lo capturó.
+  const autor = r.registroAsistido
+    ? `<p class="tarjeta__autor">Saber de ${esc(r.registroAsistido.nombrePortador)} · <a href="perfil.html?id=${r.autor.idUs}">registro asistido</a></p>`
+    : r.autor?.nombre ? `<p class="tarjeta__autor">Por <a href="perfil.html?id=${r.autor.idUs}">${esc(r.autor.nombre)}</a></p>` : "";
   const quitar = modo === "favorito"
     ? `<button class="tarjeta__quitar" type="button" data-quitar-favorito="${r.idReceta}">Quitar de favoritos</button>` : "";
   const destino = modo === "propia" ? `<a href="${editar}">Editar receta →</a>` : `<a href="${url}">Ver receta →</a>`;
@@ -210,10 +213,11 @@ export function cargando() {
   return `<div class="vacio vacio--cargando"><p>Cargando…</p></div>`;
 }
 
-export const ROLES = { 1: "Equipo SIGEPA", 2: "Usuario", 3: "Portador(a) de saberes" };
+export { ROLES } from "../nucleo/roles.js";
 
-/** Insignia del rol (tipoUsu): 1 administrador, 2 usuario, 3 portador de saberes. */
+/** Insignia del rol (tipoUsu 1 a 6). */
 export function insigniaRol(tipoUsu) {
-  if (!ROLES[tipoUsu]) return "";
-  return `<span class="insignia${tipoUsu === 3 ? " insignia--portador" : ""}">${icon(tipoUsu === 3 ? "heart-handshake" : "user-round", 14)}${ROLES[tipoUsu]}</span>`;
+  const r = ROLES_UI[tipoUsu];
+  if (!r) return "";
+  return `<span class="insignia${r.clase ? ` insignia--${r.clase}` : ""}">${icon(r.icono, 14)}${r.nombre}</span>`;
 }

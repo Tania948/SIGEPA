@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración · SIGEPA MX</title>
+  <link rel="icon" href="assets/img/logo-sigepa.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#263b32">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="contenedor pagina" style="gap:28px">
+    <div data-ruta></div>
+
+    <div class="coleccion-encabezado">
+      <div>
+        <p class="eyebrow">ADMINISTRACIÓN · CU14 · CU15 · CU16</p>
+        <h1 class="titulo-lg">Panel de administración</h1>
+        <p class="texto">Asigna roles, publica alertas de veda y riesgo de ingredientes, y oculta el punto exacto de recetas en lugares sensibles.</p>
+      </div>
+    </div>
+
+    <div data-contenido>
+      <nav class="pestanas" aria-label="Secciones de administración" data-pestanas>
+        <a href="?pestana=resumen" data-pestana="resumen">Resumen</a>
+        <a href="?pestana=usuarios" data-pestana="usuarios">Usuarios y roles</a>
+        <a href="?pestana=alertas" data-pestana="alertas">Alertas de veda y riesgo</a>
+        <a href="?pestana=ubicaciones" data-pestana="ubicaciones">Ubicaciones sensibles</a>
+      </nav>
+      <div class="alerta" role="status" hidden data-alerta></div>
+
+      <!-- Resumen -->
+      <section class="vista rol-seccion" data-vista="resumen" hidden>
+        <div class="metricas" data-metricas-roles></div>
+        <h2 class="titulo-sm">Pendientes</h2>
+        <div class="metricas" data-metricas-pendientes></div>
+      </section>
+
+      <!-- Usuarios y roles (CU16) -->
+      <section class="vista rol-seccion" data-vista="usuarios" hidden>
+        <form class="barra-busqueda" data-buscar-usuarios role="search">
+          <div class="entrada entrada--compacta"><i data-icon="search"></i><input name="q" type="search" placeholder="Buscar por nombre, correo o usuario" aria-label="Buscar usuarios"></div>
+          <div class="entrada entrada--compacta"><select name="rol" aria-label="Filtrar por rol" data-filtro-rol><option value="">Todos los roles</option></select><i data-icon="chevron-down"></i></div>
+          <button class="btn btn--secundario" type="submit">Buscar</button>
+        </form>
+        <p class="texto-sm">Cambia el rol en la lista y pulsa <b>Guardar</b>. Si la persona tiene la sesión abierta, su menú se actualiza en unos minutos. No puedes cambiar tu propio rol.</p>
+        <div class="tabla-envoltura">
+          <table class="tabla" data-tabla-usuarios>
+            <thead><tr><th scope="col">Persona</th><th scope="col">Rol</th><th scope="col">Datos del rol</th><th scope="col">Recetas</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div data-paginacion-usuarios></div>
+      </section>
+
+      <!-- Alertas de veda y riesgo (CU14) -->
+      <section class="vista rol-seccion" data-vista="alertas" hidden>
+        <div class="coleccion-encabezado">
+          <p class="texto-sm">Las alertas activas aparecen en el Calendario de temporada junto al ingrediente. Si tiene meses de veda, se marca «En veda» durante esos meses.</p>
+          <button class="btn btn--primario" type="button" data-nueva-alerta><i data-icon="plus"></i>Nueva alerta</button>
+        </div>
+        <section class="panel rol-formulario" data-panel-alerta hidden>
+          <form data-form-alerta novalidate>
+            <h2 class="titulo-sm" data-titulo-alerta>Nueva alerta</h2>
+            <div class="alerta" role="alert" hidden data-alerta-form></div>
+            <div class="dos-columnas">
+              <div class="campo">
+                <label for="a-ingrediente">Ingrediente o especie *</label>
+                <div class="entrada"><input id="a-ingrediente" name="ingrediente" list="a-lista-ingredientes" maxlength="80" autocomplete="off" required></div>
+                <datalist id="a-lista-ingredientes" data-lista-ingredientes></datalist>
+              </div>
+              <div class="campo">
+                <label for="a-estado">¿Dónde aplica?</label>
+                <div class="entrada"><select id="a-estado" name="idEstado" data-estados><option value="">Todo el país</option></select><i data-icon="chevron-down"></i></div>
+              </div>
+            </div>
+            <fieldset class="campo campo--grupo">
+              <legend class="campo__etiqueta">Nivel de riesgo *</legend>
+              <div class="opciones-chip">
+                <label class="opcion-chip opcion-chip--bajo"><input type="radio" name="nivelRiesgo" value="bajo"><span>Bajo</span></label>
+                <label class="opcion-chip opcion-chip--medio"><input type="radio" name="nivelRiesgo" value="medio" checked><span>Medio</span></label>
+                <label class="opcion-chip opcion-chip--alto"><input type="radio" name="nivelRiesgo" value="alto"><span>Alto</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="campo campo--grupo">
+              <legend class="campo__etiqueta">Veda</legend>
+              <label class="casilla"><input type="checkbox" name="conVeda" data-con-veda> Tiene meses de veda (no se debe recolectar ni vender)</label>
+              <div class="dos-columnas" data-meses-veda hidden>
+                <div class="campo"><label for="a-inicio" class="texto-xs">Desde</label><div class="entrada"><select id="a-inicio" name="mesInicioVeda" data-mes></select><i data-icon="chevron-down"></i></div></div>
+                <div class="campo"><label for="a-fin" class="texto-xs">Hasta</label><div class="entrada"><select id="a-fin" name="mesFinVeda" data-mes></select><i data-icon="chevron-down"></i></div></div>
+              </div>
+            </fieldset>
+            <div class="campo">
+              <label for="a-motivo">Motivo *</label>
+              <div class="entrada"><textarea id="a-motivo" name="motivo" maxlength="300" rows="3" placeholder="Por qué se alerta y qué se recomienda hacer" required></textarea></div>
+            </div>
+            <div class="dos-columnas">
+              <div class="campo">
+                <label for="a-fuente">Fuente *</label>
+                <div class="entrada"><input id="a-fuente" name="fuente" maxlength="120" placeholder="Norma, estudio o autoridad que la respalda" required></div>
+              </div>
+              <div class="campo">
+                <label for="a-fecha">Verificado el *</label>
+                <div class="entrada"><input id="a-fecha" name="fechaVerificacion" type="date" required></div>
+              </div>
+            </div>
+            <label class="casilla"><input type="checkbox" name="activa" checked> Alerta activa (visible en el calendario)</label>
+            <div class="rol-formulario__acciones">
+              <button class="btn btn--secundario" type="button" data-cerrar-alerta>Cancelar</button>
+              <button class="btn btn--primario" type="submit" data-guardar-alerta><i data-icon="check"></i>Guardar alerta</button>
+            </div>
+          </form>
+        </section>
+        <div class="rol-tarjetas rol-tarjetas--rejilla" data-alertas></div>
+      </section>
+
+      <!-- Ubicaciones sensibles (CU15) -->
+      <section class="vista rol-seccion" data-vista="ubicaciones" hidden>
+        <form class="barra-busqueda" data-buscar-ubicaciones role="search">
+          <div class="entrada entrada--compacta"><i data-icon="search"></i><input name="q" type="search" placeholder="Buscar receta, municipio o estado" aria-label="Buscar recetas con ubicación"></div>
+          <label class="casilla"><input type="checkbox" name="restringidas"> Solo las ocultas</label>
+          <button class="btn btn--secundario" type="submit">Buscar</button>
+        </form>
+        <p class="texto-sm">Oculta el punto exacto cuando revele un lugar de recolección, un domicilio o un sitio que la comunidad pidió proteger (RF12). La receta sigue publicada con su localidad y municipio; su autor y el equipo siguen viendo el punto.</p>
+        <div class="tabla-envoltura">
+          <table class="tabla" data-tabla-ubicaciones>
+            <thead><tr><th scope="col">Receta</th><th scope="col">Lugar</th><th scope="col">Punto en el mapa</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <dialog class="dialogo" data-dialogo>
+      <form method="dialog" data-form-dialogo novalidate>
+        <h2 class="titulo-md" data-dialogo-titulo></h2>
+        <p class="texto-sm" data-dialogo-texto></p>
+        <div class="alerta" hidden data-dialogo-alerta></div>
+        <div data-dialogo-campos></div>
+        <div class="dialogo__acciones">
+          <button class="btn btn--secundario" type="button" data-dialogo-cancelar>Cancelar</button>
+          <button class="btn btn--primario" type="submit" data-dialogo-aceptar>Guardar</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <script type="module" src="js/paginas/administracion.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Comentario } from './comentario.entity';
+import { RegistroAsistido, UbicacionRestringida } from './extensiones-receta.entity';
 import { Lengua } from './lengua.entity';
 import { Municipio } from './municipio.entity';
 import { Paso } from './paso.entity';
@@ -44,4 +45,8 @@ export class Receta {
   @OneToMany(() => RecetaIngrediente, (ri) => ri.receta) ingredientes: RecetaIngrediente[];
   @OneToMany(() => Paso, (p) => p.receta) pasos: Paso[];
   @OneToMany(() => Comentario, (c) => c.receta) comentarios: Comentario[];
+  /** Solo si la capturó un investigador a nombre de un portador. */
+  @OneToOne(() => RegistroAsistido, (x) => x.receta) registroAsistido?: RegistroAsistido | null;
+  /** Solo si el administrador restringió su punto exacto. */
+  @OneToOne(() => UbicacionRestringida, (x) => x.receta) restriccion?: UbicacionRestringida | null;
 }

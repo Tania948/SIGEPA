@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SesionUsuario } from '../../common/seguridad';
-import { Comentario, Receta, TipoUsuario } from '../../database/entidades';
+import { Comentario, Receta, esEquipo } from '../../database/entidades';
 import { ModeracionDto } from './comentario.dto';
 
 @Injectable()
@@ -39,7 +39,7 @@ export class ComentariosService {
   async retirar(id: number, s: SesionUsuario) {
     const c = await this.comentarios.findOneBy({ idComentario: id });
     if (!c) throw new NotFoundException('No encontramos ese comentario.');
-    if (c.idUsuario !== s.idUs && s.tipoUsu !== TipoUsuario.ADMINISTRADOR) throw new ForbiddenException();
+    if (c.idUsuario !== s.idUs && !esEquipo(s.tipoUsu)) throw new ForbiddenException();
     c.estadoComentario = 'eliminado';
     await this.comentarios.save(c);
     return { eliminado: true };

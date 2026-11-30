@@ -20,6 +20,8 @@ try {
         <div>${insigniaRol(p.tipoUsu)}</div>
         <h1>${esc(nombre)}</h1>
         ${p.estadoPrincipal ? `<p class="perfil-card__lugar">${icon("map-pin", 17)}${esc(p.estadoPrincipal)}</p>` : ""}
+        ${p.zonaTrabajo ? `<p class="perfil-card__lugar">${icon("sprout", 17)}Recolecta en ${esc(p.zonaTrabajo)}</p>` : ""}
+        ${p.institucion ? `<p class="perfil-card__lugar">${icon("book-open-text", 17)}${esc(p.institucion)}</p>` : ""}
         <p class="texto">${p.tipoUsu === 2 ? "Explora y guarda las recetas de la comunidad." : p.totalRecetas
           ? `Comparte recetas ${p.estadoPrincipal ? `de ${esc(p.estadoPrincipal)} ` : ""}para que más personas puedan volver a prepararlas.`
           : "Todavía no tiene recetas publicadas."}</p>

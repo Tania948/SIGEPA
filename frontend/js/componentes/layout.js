@@ -1,5 +1,5 @@
 // Navegación global, menú lateral y pie de aplicación (comunes a todas las pantallas).
-import { esc, sesion } from "../nucleo/api.js";
+import { api, esc, sesion } from "../nucleo/api.js";
 import { hydrateIcons, icon } from "../nucleo/icons.js";
 import { avatar as avatarIniciales } from "./componentes.js";
 import { IDIOMAS, aplicarIdioma, idiomaActual } from "../nucleo/idioma.js";
@@ -7,6 +7,7 @@ import { montarAsistente } from "./asistente.js";
 import { activarRespaldoFotos, pintarFotosFijas } from "../nucleo/fotos.js";
 import { registrarPwa } from "../nucleo/pwa.js";
 import { favoritos } from "../nucleo/local.js";
+import { ROL, puedePublicar } from "../nucleo/roles.js";
 
 const opcionesIdioma = () => Object.entries(IDIOMAS).map(([clave, i]) =>
   `<button type="button" class="idioma__opcion" data-idioma="${clave}" lang="${clave}" aria-pressed="${clave === idiomaActual()}">${i.nombre}</button>`).join("");
@@ -19,6 +20,23 @@ const DESTINOS = [
 ];
 
 const nombreCompleto = (u) => [u?.nombre, u?.apPat].filter(Boolean).join(" ");
+
+/** Acción principal de cada rol (botón verde de la barra superior). */
+function accionPrincipal(u) {
+  if (u?.tipoUsu === ROL.RECOLECTOR) return { href: "recolector.html", texto: "＋ Registrar temporada" };
+  if (u?.tipoUsu === ROL.INVESTIGADOR) return { href: "publicar.html", texto: "＋ Registro asistido" };
+  return { href: "publicar.html", texto: "＋ Publicar receta" };
+}
+
+/** Pantallas propias de cada rol: [href, ícono, texto, id]. */
+function pantallasDeRol(t) {
+  const lista = [];
+  if (t === ROL.RECOLECTOR) lista.push(["recolector.html", "sprout", "Mis registros de temporada", "recolector"]);
+  if (t === ROL.INVESTIGADOR) lista.push(["investigacion.html", "book-open-text", "Panel de investigación", "investigacion"]);
+  if (t === ROL.ADMINISTRADOR) lista.push(["administracion.html", "users", "Administración", "administracion"]);
+  if (t === ROL.MODERADOR || t === ROL.ADMINISTRADOR) lista.push(["moderacion.html", "shield-check", "Moderación", "moderacion"]);
+  return lista;
+}
 
 export function avatar(u, tam = 36) { return avatarIniciales(nombreCompleto(u), tam); }
 
@@ -39,10 +57,10 @@ function htmlNav(activa) {
            ${avatar(u)}<span>${esc(nombreCompleto(u))}</span>${icon("chevron-down", 16)}
          </button>
          <div class="nav__cuenta-menu" hidden data-cuenta-menu>
-           <a href="mi-perfil.html">${icon("user-round", 18)} Mi perfil / Mis recetas</a>
-           <a href="publicar.html">${icon("circle-plus", 18)} Publicar receta</a>
+           <a href="mi-perfil.html">${icon("user-round", 18)} Mi perfil${puedePublicar(u.tipoUsu) ? " / Mis recetas" : ""}</a>
+           ${puedePublicar(u.tipoUsu) ? `<a href="publicar.html">${icon("circle-plus", 18)} ${u.tipoUsu === ROL.INVESTIGADOR ? "Registro asistido" : "Publicar receta"}</a>` : ""}
            <a href="mi-perfil.html?pestana=favoritos">${icon("bookmark", 18)} Mis favoritos</a>
-           ${u.tipoUsu === 1 ? `<a href="moderacion.html">${icon("shield-check", 18)} Moderación</a>` : ""}
+           ${pantallasDeRol(u.tipoUsu).map(([href, ico, texto]) => `<a href="${href}">${icon(ico, 18)} ${texto}</a>`).join("")}
            <button type="button" data-salir>${icon("log-out", 18)} Cerrar sesión</button>
          </div>
        </div>`
@@ -60,7 +78,7 @@ function htmlNav(activa) {
         </button>
         <div class="idioma__menu" hidden data-idioma-menu>${opcionesIdioma()}</div>
       </div>
-      <a class="nav__publicar" href="publicar.html">＋ Publicar receta</a>
+      <a class="nav__publicar" href="${accionPrincipal(u).href}">${accionPrincipal(u).texto}</a>
       ${cuenta}
     </header>`;
 }
@@ -98,10 +116,10 @@ function htmlMenu(activa) {
       <hr class="separador">
       <div class="menu-lateral__grupo">
         <p class="eyebrow eyebrow--gris">MI COMUNIDAD</p>
-        ${d("publicar.html", "circle-plus", "Publicar receta", "publicar")}
-        ${d("mi-perfil.html", "user-round", "Mi perfil / Mis recetas", "perfil")}
+        ${u?.tipoUsu === ROL.RECOLECTOR ? "" : d("publicar.html", "circle-plus", u?.tipoUsu === ROL.INVESTIGADOR ? "Registro asistido" : "Publicar receta", "publicar")}
+        ${d("mi-perfil.html", "user-round", puedePublicar(u?.tipoUsu) || !u ? "Mi perfil / Mis recetas" : "Mi perfil", "perfil")}
         ${d("mi-perfil.html?pestana=favoritos", "bookmark", "Mis favoritos", "favoritos")}
-        ${u?.tipoUsu === 1 ? d("moderacion.html", "shield-check", "Moderación", "moderacion") : ""}
+        ${pantallasDeRol(u?.tipoUsu).map(([href, ico, texto, id]) => d(href, ico, texto, id)).join("")}
         ${d("sobre.html", "info", "Quiénes somos", "sobre")}
       </div>
       <hr class="separador">
@@ -129,8 +147,27 @@ const PIE = `
     </nav>
   </footer>`;
 
+/**
+ * Si el administrador cambió el rol de la cuenta, el token guardado trae el rol anterior.
+ * Cada 5 minutos se pide uno nuevo; si el rol cambió, se recarga para mostrar el menú correcto.
+ */
+async function renovarSesion() {
+  const CLAVE = "sigepa.renovada";
+  if (!sesion.activa) return;
+  try { if (Date.now() - Number(sessionStorage.getItem(CLAVE) || 0) < 300000) return; } catch { return; }
+  try {
+    const recordar = Boolean(localStorage.getItem("sigepa.sesion"));
+    const antes = sesion.usuario?.tipoUsu;
+    const r = await api("/auth/renovar", { metodo: "POST" });
+    sesion.guardar(r, recordar);
+    sessionStorage.setItem(CLAVE, String(Date.now()));
+    if (r.usuario.tipoUsu !== antes) location.reload();
+  } catch { /* sin conexión: se intenta en la siguiente página */ }
+}
+
 /** Inserta la navegación y el pie. `activa` = id del destino resaltado. */
 export function montarLayout(activa) {
+  renovarSesion();
   document.body.insertAdjacentHTML("afterbegin", htmlNav(activa) + htmlMenu(activa));
   document.body.insertAdjacentHTML("beforeend", PIE);
   hydrateIcons();

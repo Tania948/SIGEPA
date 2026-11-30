@@ -55,7 +55,15 @@ export function textoACantidad(texto?: string | null): number | null | undefined
 
 const numero = (v: string | number | null | undefined) => (v === null || v === undefined ? null : Number(v));
 
-export function serializarReceta(r: Receta) {
+const MEDIOS = { verbal: 'De palabra, ante testigos', escrito: 'Por escrito', grabacion: 'En una grabación' } as const;
+
+/**
+ * exacta: incluir el punto exacto aunque la ubicación esté restringida (solo para el autor y el equipo).
+ * Para todos los demás, una ubicación restringida se publica sin latitud ni longitud (RF12).
+ */
+export function serializarReceta(r: Receta, { exacta = false }: { exacta?: boolean } = {}) {
+  const oculta = Boolean(r.restriccion) && !exacta;
+  const ra = r.registroAsistido;
   const licencia: Licencia = r.licencia in LICENCIAS ? (r.licencia as Licencia) : 'saber-comunitario';
   const estado = r.municipio?.estado;
   const ingredientes: IngredienteJson[] = [...(r.ingredientes ?? [])].sort((a, b) => a.orden - b.orden).map((ri) => ({
@@ -79,8 +87,9 @@ export function serializarReceta(r: Receta) {
     localidad: r.localidad,
     municipio: r.municipio?.nomMunicipio ?? null,
     cveMun: r.cveMun,
-    latitud: numero(r.latitud),
-    longitud: numero(r.longitud),
+    latitud: oculta ? null : numero(r.latitud),
+    longitud: oculta ? null : numero(r.longitud),
+    ubicacionRestringida: Boolean(r.restriccion),
     consejo: r.consejo,
     historia: r.historia,
     nombreLengua: r.nombreLengua,
@@ -93,6 +102,11 @@ export function serializarReceta(r: Receta) {
     urlImagen: r.urlImagen,
     estado: { idEstado: estado?.idEstado ?? Number(r.cveMun.slice(0, 2)), nomEstado: estado?.nomEstado },
     autor: r.usuario ? { idUs: r.usuario.idUs, nombre: `${r.usuario.nombre} ${r.usuario.apPat}` } : { idUs: r.idUsuario, nombre: undefined as string | undefined },
+    /** Si existe, el saber es de esta persona y la cuenta autora (investigador) solo lo capturó. */
+    registroAsistido: ra ? {
+      nombrePortador: ra.nombrePortador, comunidad: ra.comunidad, medioConsentimiento: ra.medioConsentimiento,
+      medioTexto: MEDIOS[ra.medioConsentimiento] ?? ra.medioConsentimiento, fechaConsentimiento: ra.fechaConsentimiento,
+    } : null,
   };
 }
 export type RecetaPublica = ReturnType<typeof serializarReceta>;

@@ -4,7 +4,7 @@ import { Brackets, EntityManager, In, Repository, SelectQueryBuilder } from 'typ
 import { SesionUsuario } from '../../common/seguridad';
 import { lista } from '../../common/utils/json';
 import {
-  Ingrediente, Lengua, Municipio, Paso, Receta, RecetaIngrediente, Region, TipoUsuario,
+  Ingrediente, Lengua, Municipio, Paso, Receta, RecetaIngrediente, Region, RegistroAsistido, TipoUsuario, esEquipo,
 } from '../../database/entidades';
 import { costoReceta } from '../../dominio/ingredientes/costos';
 import { FiltrosReceta, RecetaDto, ValidacionDto } from './receta.dto';
@@ -37,7 +37,9 @@ export class RecetasService {
       .innerJoinAndSelect('m.estado', 'e')
       .leftJoinAndSelect('r.region', 'g')
       .leftJoinAndSelect('r.lengua', 'l')
-      .leftJoinAndSelect('r.usuario', 'u');
+      .leftJoinAndSelect('r.usuario', 'u')
+      .leftJoinAndSelect('r.registroAsistido', 'ra')
+      .leftJoinAndSelect('r.restriccion', 'ur');
   }
 
   /** Carga ingredientes y pasos de varias recetas con dos consultas (en lugar de una por receta). */
@@ -116,22 +118,23 @@ export class RecetasService {
 
     const [items, total] = await qb.getManyAndCount();
     await this.completar(items);
-    return { total, page, limit, paginas: Math.max(1, Math.ceil(total / limit)), items: items.map(serializarReceta) };
+    return { total, page, limit, paginas: Math.max(1, Math.ceil(total / limit)), items: items.map((r) => serializarReceta(r)) };
   }
 
   /** Todas las recetas validadas (para el asistente, temporadas y datos abiertos). */
   async validadas() {
     const filas = await this.consulta().where("r.estadoValidacion = 'validada'").orderBy('r.idReceta').getMany();
-    return (await this.completar(filas)).map(serializarReceta);
+    return (await this.completar(filas)).map((r) => serializarReceta(r));
   }
 
   async detalle(id: number, sesion?: SesionUsuario | null) {
     const r = await this.consulta().where('r.idReceta = :id', { id }).getOne();
     const puedeVer = r && (r.estadoValidacion === 'validada' || r.idUsuario === sesion?.idUs
-      || sesion?.tipoUsu === TipoUsuario.ADMINISTRADOR);
+      || esEquipo(sesion?.tipoUsu));
     if (!r || !puedeVer) throw new NotFoundException('No encontramos esa receta.');
     await this.completar([r]);
-    return serializarReceta(r);
+    // El autor y el equipo ven el punto exacto aunque la ubicación esté restringida.
+    return serializarReceta(r, { exacta: r.idUsuario === sesion?.idUs || esEquipo(sesion?.tipoUsu) });
   }
 
   /** Costo estimado de la receta para cierto número de personas (precios de referencia). */
@@ -142,19 +145,19 @@ export class RecetasService {
 
   async pendientes() {
     const items = await this.consulta().where("r.estadoValidacion = 'pendiente'").orderBy('r.fechaRegistro', 'ASC').getMany();
-    return (await this.completar(items)).map(serializarReceta);
+    return (await this.completar(items)).map((r) => serializarReceta(r, { exacta: true }));
   }
 
   async propias(idUs: number) {
     const items = await this.consulta().where('r.idUsuario = :idUs', { idUs }).orderBy('r.fechaRegistro', 'DESC').getMany();
-    return (await this.completar(items)).map(serializarReceta);
+    return (await this.completar(items)).map((r) => serializarReceta(r, { exacta: true }));
   }
 
   /** Puntos para el mapa: recetas validadas con coordenadas (solo los campos que el mapa necesita). */
   async puntos(idEstado?: number) {
     const qb = this.consulta().where("r.estadoValidacion = 'validada'");
     if (idEstado) qb.andWhere('m.idEstado = :idEstado', { idEstado });
-    return (await qb.getMany()).map(serializarReceta).map((r) => ({
+    return (await qb.getMany()).map((r) => serializarReceta(r)).map((r) => ({
       idReceta: r.idReceta, nombreReceta: r.nombreReceta, latitud: r.latitud, longitud: r.longitud,
       municipio: r.municipio, cveMun: r.cveMun, localidad: r.localidad, urlImagen: r.urlImagen,
       estado: r.estado, tipoPlatillo: r.tipoPlatillo,
@@ -197,7 +200,12 @@ export class RecetasService {
     }
   }
 
-  private async guardar(dto: RecetaDto, r: Receta, em: EntityManager) {
+  private async guardar(dto: RecetaDto, r: Receta, em: EntityManager, s: SesionUsuario) {
+    // Registro asistido: las cuentas de investigación capturan a nombre de un portador o portadora.
+    const asistido = s.tipoUsu === TipoUsuario.INVESTIGADOR;
+    if (asistido && !dto.registroAsistido) {
+      throw new BadRequestException('Completa los datos del portador o portadora: nombre, comunidad y cómo dio su consentimiento.');
+    }
     // Ubicación: el municipio debe existir y pertenecer al estado elegido.
     const municipio = await em.findOneBy(Municipio, { cveMun: dto.cveMun });
     if (!municipio || municipio.idEstado !== dto.idEstado) {
@@ -256,24 +264,31 @@ export class RecetasService {
       });
     }
     await em.insert(Paso, pasos.map((p, n) => ({ idReceta: guardada.idReceta, numPaso: n + 1, titulo: p.titulo, texto: p.texto })));
+    if (asistido && dto.registroAsistido) {
+      const d = dto.registroAsistido;
+      await em.save(RegistroAsistido, {
+        idReceta: guardada.idReceta, nombrePortador: limpiar(d.nombrePortador)!, comunidad: limpiar(d.comunidad)!,
+        medioConsentimiento: d.medioConsentimiento, fechaConsentimiento: d.fechaConsentimiento,
+      });
+    }
     return guardada.idReceta;
   }
 
   async crear(dto: RecetaDto, s: SesionUsuario) {
-    const id = await this.recetas.manager.transaction((em) => this.guardar(dto, em.create(Receta, { idUsuario: s.idUs }), em));
+    const id = await this.recetas.manager.transaction((em) => this.guardar(dto, em.create(Receta, { idUsuario: s.idUs }), em, s));
     return this.detalle(id, s);
   }
 
   private async propia(id: number, s: SesionUsuario) {
     const r = await this.recetas.findOneBy({ idReceta: id });
     if (!r) throw new NotFoundException('No encontramos esa receta.');
-    if (r.idUsuario !== s.idUs && s.tipoUsu !== TipoUsuario.ADMINISTRADOR) throw new ForbiddenException('Esta receta no es tuya.');
+    if (r.idUsuario !== s.idUs && !esEquipo(s.tipoUsu)) throw new ForbiddenException('Esta receta no es tuya.');
     return r;
   }
 
   async actualizar(id: number, dto: RecetaDto, s: SesionUsuario) {
     const r = await this.propia(id, s);
-    await this.recetas.manager.transaction((em) => this.guardar(dto, r, em));
+    await this.recetas.manager.transaction((em) => this.guardar(dto, r, em, s));
     return this.detalle(id, s);
   }
 

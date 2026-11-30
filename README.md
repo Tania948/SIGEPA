@@ -47,9 +47,12 @@ sus tablas y los datos de ejemplo si no existen. Para volver a los datos de ejem
 
 | Correo | Rol |
 |---|---|
+| administrador@sigepa.mx | Administrador |
 | admin@sigepa.mx | Moderador |
 | elena.martinez@correo.mx | Portadora de saberes (Oaxaca) |
 | maria.pech@correo.mx | Portadora de saberes (Yucatán) |
+| recolector@sigepa.mx | Recolector (Valle del Mezquital, Hidalgo) |
+| investigador@sigepa.mx | Investigador |
 | diego.ramirez@correo.mx | Usuario |
 
 La base trae **68 recetas** de los 32 estados (67 validadas y 1 en revisión), de 18 portadores de saberes, con
@@ -64,12 +67,13 @@ backend/            API REST en NestJS + TypeORM; también sirve el front
   src/common/         sesión JWT y guardias por rol
   src/dominio/        lógica pura: precios, costos, temporadas (con pruebas)
   src/modulos/        auth, usuarios, favoritos, recetas, comentarios, estados, archivos,
-                      asistente, temporadas, datos-abiertos, salud
+                      asistente, temporadas, alertas, administracion, investigacion,
+                      datos-abiertos, salud
 frontend/           HTML5, CSS3 y JavaScript (módulos ES, sin frameworks)
   js/nucleo/          API, idiomas, fotos, PWA
   js/componentes/     encabezado, tarjetas, mapa, asistente, modo cocina, dictado
   js/paginas/         un archivo por pantalla
-database/           esquema.sql (12 tablas, vistas) y datos.sql (catálogos y datos de ejemplo)
+database/           esquema.sql (12 tablas, vistas), datos.sql (catálogos y ejemplos) y roles.sql (6 tablas de roles)
 docs/               base de datos, arquitectura, despliegue y mantenimiento
 render.yaml         despliegue en Render
 ```
@@ -84,8 +88,14 @@ traducciones, fotos): [docs/MANTENIMIENTO.md](docs/MANTENIMIENTO.md).
 | 1 | Moderador | Valida o rechaza recetas y modera comentarios |
 | 2 | Usuario | Explora el mapa, busca, guarda favoritas y comenta |
 | 3 | Portador(a) de saberes | Todo lo anterior y además **publica recetas** de su comunidad |
+| 4 | Recolector(a) | Registra cuándo y dónde se obtiene un ingrediente en su zona (pantalla **Mis registros**, `recolector.html`); el equipo los valida y aparecen en el calendario de temporada |
+| 5 | Investigador(a) | Consulta el **panel de investigación** (`investigacion.html`) con gráficas y descargas, y hace **registros asistidos**: publica la receta de un portador que no usa la plataforma, con su nombre, comunidad y consentimiento |
+| 6 | Administrador(a) | Todo lo del moderador y además el **panel de administración** (`administracion.html`): asigna roles, publica alertas de veda o riesgo de ingredientes y oculta el punto exacto de recetas en lugares sensibles |
 
-Los roles están en el catálogo `tipo_usuario`. Un usuario puede pasar a portador desde "Publicar receta".
+Los roles están en el catálogo `tipo_usuario`. Al crear la cuenta se elige usuario, portador, recolector o
+investigador (los dos últimos piden su zona o su institución); un usuario puede pasar a portador desde
+"Publicar receta", y el administrador puede cambiar el rol de cualquier cuenta. Las guardias leen el rol desde
+la base en cada petición, así que un cambio de rol se aplica de inmediato.
 
 ## API
 
@@ -105,8 +115,16 @@ Los roles están en el catálogo `tipo_usuario`. Un usuario puede pasar a portad
 | GET / POST | `/api/recetas/:id/comentarios` | Comentarios |
 | PATCH / DELETE | `/api/comentarios/:id` | Moderar o borrar un comentario |
 | POST | `/api/asistente` | Pregunta al asistente (`{ mensaje }`) |
-| GET | `/api/temporadas?mes=&estado=` | Ingredientes en temporada |
-| GET | `/api/datos-abiertos/recetas.geojson`, `.../recetas.csv` | Datos abiertos |
+| GET | `/api/temporadas?mes=&estado=` | Ingredientes en temporada (catálogo + registros validados + alertas) |
+| GET / POST / PUT / DELETE | `/api/temporadas/registros[/mios\|/:id]` | Registros de temporada propios (recolector) |
+| GET / PATCH | `/api/temporadas/registros/pendientes`, `.../:id/validacion` | Validar registros (moderador) |
+| GET | `/api/alertas?mes=` | Alertas de veda y riesgo activas |
+| GET / POST / PUT / DELETE | `/api/alertas/todas`, `/api/alertas[/:id]` | Gestionar alertas (administrador) |
+| GET / PATCH | `/api/admin/resumen`, `/api/admin/usuarios[/:id/rol]` | Resumen y cambio de rol (administrador) |
+| GET / PUT / DELETE | `/api/admin/ubicaciones[/:idReceta]` | Ocultar o mostrar el punto exacto (administrador) |
+| GET | `/api/investigacion/resumen` | Indicadores para investigación (investigador) |
+| POST | `/api/auth/renovar` | Renueva el token con el rol vigente |
+| GET | `/api/datos-abiertos/recetas.geojson`, `.../recetas.csv`, `.../temporadas.csv` | Datos abiertos |
 | GET / PATCH | `/api/usuarios/:id`, `/api/usuarios/yo` | Perfil público y editar el propio |
 | GET / PUT / DELETE | `/api/usuarios/yo/favoritos[/:idReceta]` | Mis favoritos (tabla `favorito`) |
 | GET | `/api/usuarios/yo/recetas` | Mis aportes |
@@ -116,16 +134,19 @@ Los roles están en el catálogo `tipo_usuario`. Un usuario puede pasar a portad
 
 ## Base de datos
 
-Modelo relacional en **tercera forma normal** con 12 tablas: catálogos (`tipo_usuario`, `estado`, `municipio` con los
+Modelo relacional en **tercera forma normal** con 18 tablas: catálogos (`tipo_usuario`, `estado`, `municipio` con los
 2,475 municipios del INEGI, `region`, `lengua`, `ingrediente`), entidades (`usuario`, `receta`), dependientes
-(`paso`, `comentario`) y asociativas (`receta_ingrediente`, `favorito`), más dos vistas. Llaves primarias y foráneas
+(`paso`, `comentario`) y asociativas (`receta_ingrediente`, `favorito`), más dos vistas. Los roles agregan
+`recolector` e `investigador` (datos propios de cada rol, 1:1 con `usuario`), `registro_temporada`,
+`alerta_ingrediente`, `registro_asistido` y `ubicacion_restringida` (`database/roles.sql`). Llaves primarias y foráneas
 con acciones referenciales, restricciones CHECK y UNIQUE, índices y transacciones.
 
 Diccionario de datos, diagrama E-R, justificación de las formas normales y reglas de integridad:
 **[docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md)** (imagen del E-R en `docs/img/modelo-er.png`).
 
 Si tienes una base creada con una versión anterior del proyecto, la API te avisará al arrancar: ejecuta
-`npm run db:reiniciar` en `backend` para crear las tablas nuevas.
+`npm run db:reiniciar` en `backend` para crear las tablas nuevas. Las tablas de los roles no necesitan eso:
+`roles.sql` se aplica solo en cada arranque y no borra datos.
 
 ## Créditos
 

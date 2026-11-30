@@ -6,6 +6,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { configuracion } from './config/configuracion';
 import { opcionesTypeOrm } from './database/conexion';
+import { AdministracionModule } from './modulos/administracion/administracion.module';
+import { AlertasModule } from './modulos/alertas/alertas.module';
 import { ArchivosModule } from './modulos/archivos/archivos.module';
 import { AsistenteModule } from './modulos/asistente/asistente.module';
 import { AuthModule } from './modulos/auth/auth.module';
@@ -13,6 +15,7 @@ import { ComentariosModule } from './modulos/comentarios/comentarios.module';
 import { DatosAbiertosModule } from './modulos/datos-abiertos/datos-abiertos.module';
 import { EstadosModule } from './modulos/estados/estados.module';
 import { FavoritosModule } from './modulos/favoritos/favoritos.module';
+import { InvestigacionModule } from './modulos/investigacion/investigacion.module';
 import { RecetasModule } from './modulos/recetas/recetas.module';
 import { SaludModule } from './modulos/salud/salud.module';
 import { TemporadasModule } from './modulos/temporadas/temporadas.module';
@@ -48,6 +51,7 @@ function cabecerasFront(produccion: boolean) {
     ),
     AuthModule, UsuariosModule, RecetasModule, ComentariosModule, EstadosModule, ArchivosModule,
     FavoritosModule, AsistenteModule, TemporadasModule, DatosAbiertosModule, SaludModule,
+    AlertasModule, AdministracionModule, InvestigacionModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

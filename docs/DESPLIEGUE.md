@@ -44,8 +44,11 @@ Cada vez que se haga *merge* a `main`, Render vuelve a publicar solo.
   alrededor de un minuto en despertar.
 - Las **fotos subidas** desde la computadora se borran cuando Render reinicia el servicio (su disco es temporal).
   Para la demostración usa la opción **"Enlace a una foto"** al publicar, o súbelas y muéstralas en la misma sesión.
-- Cuentas de prueba (contraseña `Sigepa2026`): `admin@sigepa.mx` (moderador), `elena.martinez@correo.mx`
-  (portadora), `diego.ramirez@correo.mx` (usuario).
+- Cuentas de prueba (contraseña `Sigepa2026`): `administrador@sigepa.mx` (administrador), `admin@sigepa.mx`
+  (moderador), `elena.martinez@correo.mx` (portadora), `recolector@sigepa.mx` (recolector),
+  `investigador@sigepa.mx` (investigador) y `diego.ramirez@correo.mx` (usuario).
+- Las tablas y cuentas de los roles se agregan solas a la base de TiDB al arrancar (`database/roles.sql`), sin
+  borrar lo que ya hay.
 
 ## Problemas comunes
 

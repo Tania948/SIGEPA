@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de investigación · SIGEPA MX</title>
+  <link rel="icon" href="assets/img/logo-sigepa.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#263b32">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="contenedor pagina" style="gap:28px">
+    <div data-ruta></div>
+
+    <div class="coleccion-encabezado">
+      <div>
+        <p class="eyebrow">INVESTIGACIÓN</p>
+        <h1 class="titulo-lg">Panel de investigación</h1>
+        <p class="texto">Cifras del acervo para documentar saberes, descargas de datos abiertos y tus registros asistidos: recetas que capturas a nombre de portadoras y portadores que no usan la plataforma.</p>
+      </div>
+      <div class="rol-zona panel" data-institucion hidden></div>
+    </div>
+
+    <div data-contenido>
+      <section class="panel panel--crema rol-acciones">
+        <div>
+          <h2 class="titulo-sm"><i data-icon="notebook-pen" data-size="22"></i> Registro asistido</h2>
+          <p class="texto-sm">Captura la receta con la persona presente. El saber se publica a su nombre y con su comunidad; tú quedas como quien lo registró.</p>
+        </div>
+        <a class="btn btn--primario" href="publicar.html"><i data-icon="plus"></i>Nuevo registro asistido</a>
+      </section>
+
+      <section aria-labelledby="titulo-cifras" class="rol-seccion">
+        <h2 class="titulo-md" id="titulo-cifras">El acervo en números</h2>
+        <div class="metricas" data-metricas></div>
+      </section>
+
+      <div class="rol-graficas">
+        <section class="panel rol-grafica" aria-labelledby="titulo-estados">
+          <h2 class="titulo-sm" id="titulo-estados">Recetas por estado</h2>
+          <div class="barras" data-estados></div>
+          <button type="button" class="enlace texto-sm" data-ver-estados>Ver los 32 estados</button>
+        </section>
+        <section class="panel rol-grafica" aria-labelledby="titulo-ingredientes">
+          <h2 class="titulo-sm" id="titulo-ingredientes">Ingredientes más usados</h2>
+          <div class="barras" data-ingredientes></div>
+        </section>
+        <section class="panel rol-grafica" aria-labelledby="titulo-tipos">
+          <h2 class="titulo-sm" id="titulo-tipos">Tipos de platillo</h2>
+          <div class="barras" data-tipos></div>
+        </section>
+        <section class="panel rol-grafica" aria-labelledby="titulo-lenguas">
+          <h2 class="titulo-sm" id="titulo-lenguas">Nombres en lengua originaria</h2>
+          <div class="barras" data-lenguas></div>
+        </section>
+      </div>
+
+      <section class="rol-seccion" aria-labelledby="titulo-mios">
+        <div class="coleccion-encabezado">
+          <div>
+            <h2 class="titulo-md" id="titulo-mios">Mis registros asistidos</h2>
+            <p class="texto-sm" data-resumen-mios></p>
+          </div>
+        </div>
+        <div class="rejilla-recetas" data-mios></div>
+      </section>
+
+      <section class="panel rol-seccion rol-descargas" aria-labelledby="titulo-descargas">
+        <h2 class="titulo-sm" id="titulo-descargas"><i data-icon="download" data-size="20"></i> Datos abiertos</h2>
+        <p class="texto-sm">Solo datos públicos y validados. Cada receta conserva la licencia que eligió su portador o portadora; cítala al usar los datos.</p>
+        <div class="rol-descargas__lista">
+          <a class="btn btn--secundario" href="/api/datos-abiertos/recetas.csv" download><i data-icon="file-text"></i>Recetas (CSV)</a>
+          <a class="btn btn--secundario" href="/api/datos-abiertos/recetas.geojson" download="sigepa-recetas.geojson"><i data-icon="map"></i>Recetas con ubicación (GeoJSON)</a>
+          <a class="btn btn--secundario" href="/api/datos-abiertos/temporadas.csv" download><i data-icon="calendar-days"></i>Registros de temporada (CSV)</a>
+        </div>
+      </section>
+
+      <section class="panel panel--verde rol-seccion mod-guia" aria-label="Cómo hacer un registro asistido">
+        <p class="eyebrow eyebrow--gris">REGISTRO ASISTIDO CON RESPETO</p>
+        <ul>
+          <li><i data-icon="heart-handshake" data-size="18"></i><span><b>Consentimiento libre, previo e informado:</b> explica qué es SIGEPA, quién verá la receta y que puede retirarla cuando quiera.</span></li>
+          <li><i data-icon="volume-2" data-size="18"></i><span><b>Lee en voz alta</b> lo que capturaste antes de enviarlo y corrige lo que te pida.</span></li>
+          <li><i data-icon="user-round" data-size="18"></i><span><b>Atribución:</b> el saber es de la persona y de su comunidad; escribe su nombre como ella quiera aparecer.</span></li>
+          <li><i data-icon="map-pin" data-size="18"></i><span><b>Ubicación:</b> solo localidad y municipio; nunca su domicilio ni lugares de recolección.</span></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/paginas/investigacion.js"></script>
+</body>
+</html>

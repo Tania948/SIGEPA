@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis registros de temporada · SIGEPA MX</title>
+  <link rel="icon" href="assets/img/logo-sigepa.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#263b32">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="contenedor pagina" style="gap:28px">
+    <div data-ruta></div>
+
+    <div class="coleccion-encabezado">
+      <div>
+        <p class="eyebrow">RECOLECTOR · CU08</p>
+        <h1 class="titulo-lg">Mis registros de temporada</h1>
+        <p class="texto">Registra qué ingredientes se recolectan, cultivan, pescan o crían en tu zona y en qué meses. El equipo de moderación los revisa y, al aprobarlos, aparecen en el <a class="enlace" href="temporadas.html">Calendario de temporada</a> con tu nombre.</p>
+      </div>
+      <div class="rol-zona panel" data-zona hidden></div>
+    </div>
+
+    <div class="rol-trabajo" data-trabajo>
+      <section class="panel rol-formulario" aria-labelledby="titulo-form">
+        <form data-form novalidate>
+          <h2 class="titulo-sm" id="titulo-form" data-titulo-form>Nuevo registro</h2>
+          <div class="alerta" role="alert" hidden data-alerta></div>
+
+          <div class="campo">
+            <label for="ingrediente">Ingrediente o especie *</label>
+            <div class="entrada"><input id="ingrediente" name="ingrediente" list="lista-ingredientes" maxlength="80" placeholder="Escamoles, quelite cenizo, chapulines…" autocomplete="off" required></div>
+            <datalist id="lista-ingredientes" data-lista-ingredientes></datalist>
+            <p class="ayuda">Escribe el nombre como se conoce en tu zona; te sugerimos los que ya existen en SIGEPA.</p>
+          </div>
+
+          <fieldset class="campo campo--grupo">
+            <legend class="campo__etiqueta">¿Cómo se obtiene? *</legend>
+            <div class="opciones-chip" data-tipos>
+              <label class="opcion-chip"><input type="radio" name="tipoObtencion" value="recoleccion" checked><span><i data-icon="sprout" data-size="16"></i>Recolección</span></label>
+              <label class="opcion-chip"><input type="radio" name="tipoObtencion" value="cultivo"><span><i data-icon="wheat" data-size="16"></i>Cultivo</span></label>
+              <label class="opcion-chip"><input type="radio" name="tipoObtencion" value="pesca"><span><i data-icon="fish" data-size="16"></i>Pesca</span></label>
+              <label class="opcion-chip"><input type="radio" name="tipoObtencion" value="crianza"><span><i data-icon="drumstick" data-size="16"></i>Crianza</span></label>
+            </div>
+          </fieldset>
+
+          <div class="campo">
+            <label for="idEstado">Estado *</label>
+            <div class="entrada"><select id="idEstado" name="idEstado" required data-estados><option value="">Elige el estado</option></select><i data-icon="chevron-down"></i></div>
+          </div>
+
+          <fieldset class="campo campo--grupo">
+            <legend class="campo__etiqueta">Temporada *</legend>
+            <div class="dos-columnas">
+              <div class="campo"><label for="mesInicio" class="texto-xs">Desde</label><div class="entrada"><select id="mesInicio" name="mesInicio" data-mes></select><i data-icon="chevron-down"></i></div></div>
+              <div class="campo"><label for="mesFin" class="texto-xs">Hasta</label><div class="entrada"><select id="mesFin" name="mesFin" data-mes></select><i data-icon="chevron-down"></i></div></div>
+            </div>
+            <p class="ayuda" data-texto-temporada></p>
+          </fieldset>
+
+          <div class="campo">
+            <label for="donde">Dónde y cómo se obtiene *</label>
+            <div class="entrada"><textarea id="donde" name="donde" maxlength="300" rows="3" placeholder="Bajo magueyes en terrenos del ejido; se venden en el tianguis de los domingos…" required></textarea></div>
+            <p class="ayuda"><span data-cuenta="donde">0</span>/300 · Sin domicilios ni coordenadas: describe el tipo de terreno, la región o el mercado.</p>
+          </div>
+
+          <div class="campo">
+            <label for="cuidado">Recomendación de cuidado <span class="texto-xs">(opcional)</span></label>
+            <div class="entrada"><textarea id="cuidado" name="cuidado" maxlength="300" rows="2" placeholder="Deja parte de la planta para que vuelva a crecer…"></textarea></div>
+            <p class="ayuda"><span data-cuenta="cuidado">0</span>/300 · Cómo obtenerlo sin dañar la especie ni el terreno.</p>
+          </div>
+
+          <div class="dos-columnas">
+            <div class="campo">
+              <label for="fuente">Fuente del dato *</label>
+              <div class="entrada"><input id="fuente" name="fuente" list="lista-fuentes" maxlength="120" placeholder="Observación propia" required></div>
+              <datalist id="lista-fuentes">
+                <option value="Observación propia"></option>
+                <option value="Saber de la comunidad"></option>
+                <option value="Productores del mercado local"></option>
+                <option value="Estudio o publicación"></option>
+              </datalist>
+            </div>
+            <div class="campo">
+              <label for="fechaVerificacion">Verificado el *</label>
+              <div class="entrada"><input id="fechaVerificacion" name="fechaVerificacion" type="date" required></div>
+            </div>
+          </div>
+          <p class="ayuda">La fuente, la fecha y tu nombre se muestran con el dato para que otras personas sepan de dónde viene (RF15).</p>
+
+          <div class="rol-formulario__acciones">
+            <button class="btn btn--secundario" type="button" data-cancelar hidden>Cancelar edición</button>
+            <button class="btn btn--primario" type="submit" data-enviar><i data-icon="send"></i>Enviar a revisión</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="rol-lista" aria-labelledby="titulo-lista">
+        <div class="rol-lista__encabezado">
+          <h2 class="titulo-sm" id="titulo-lista">Lo que has registrado</h2>
+          <div class="barra-filtros" data-filtros></div>
+        </div>
+        <div class="alerta" role="status" hidden data-alerta-lista></div>
+        <div class="rol-tarjetas" data-registros></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/paginas/recolector.js"></script>
+</body>
+</html>
