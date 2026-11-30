@@ -34,6 +34,15 @@ export class UsuariosService {
   misRecetas(idUs: number) { return this.recetas.propias(idUs); }
 
   async actualizar(idUs: number, dto: PerfilDto) {
+    const { idEstado, zonaTrabajo, institucion, ...datos } = dto;
+    const actual = await this.usuarios.findOneByOrFail({ idUs });
+    if (actual.tipoUsu === TipoUsuario.RECOLECTOR && (idEstado !== undefined || zonaTrabajo !== undefined)) {
+      await this.auth.guardarDatosRol(idUs, actual.tipoUsu, { idEstado, zonaTrabajo });
+    }
+    if (actual.tipoUsu === TipoUsuario.INVESTIGADOR && institucion !== undefined) {
+      await this.auth.guardarDatosRol(idUs, actual.tipoUsu, { institucion });
+    }
+    dto = datos;
     if (dto.email) {
       dto.email = dto.email.toLowerCase();
       if (await this.usuarios.exist({ where: { email: dto.email, idUs: Not(idUs) } }))
@@ -41,8 +50,8 @@ export class UsuariosService {
     }
     const cambios: Partial<Usuario> = { ...dto };
     if (dto.apMat !== undefined) cambios.apMat = dto.apMat.trim() || null;
-    await this.usuarios.update({ idUs }, cambios);
-    return this.usuarios.findOneByOrFail({ idUs });
+    if (Object.keys(cambios).length) await this.usuarios.update({ idUs }, cambios);
+    return this.auth.perfil(idUs);
   }
 
   /** Perfil público: nombre, rol, recetas validadas y estado de procedencia (no expone el correo). */
@@ -50,8 +59,12 @@ export class UsuariosService {
     const u = await this.usuarios.findOneBy({ idUs: id });
     if (!u) throw new NotFoundException('No encontramos ese perfil.');
     const recetas = await this.recetas.buscar({ autor: String(id), limit: '60' });
+    const rol = await this.auth.datosRol(id);
     return {
       idUs: u.idUs, nombre: u.nombre, apPat: u.apPat, apMat: u.apMat, tipoUsu: u.tipoUsu,
+      // Zona del recolector (sin domicilio) e institución del investigador: datos públicos de su rol.
+      zonaTrabajo: rol.recolector ? `${rol.recolector.zonaTrabajo}, ${rol.recolector.nomEstado}` : null,
+      institucion: rol.investigador?.institucion ?? null,
       totalRecetas: recetas.total, estadoPrincipal: estadoPrincipal(recetas.items),
       regiones: [...new Set(recetas.items.map((r) => r.region).filter(Boolean))],
       recetas: recetas.items,

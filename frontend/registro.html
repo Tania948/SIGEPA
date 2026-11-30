@@ -37,8 +37,29 @@
             <label class="rol"><input type="radio" name="rol" value="usuario">
               <strong><i data-icon="user-round" data-size="18"></i>Usuario</strong>
               <span>Quiero explorar el mapa, guardar recetas favoritas y comentar.</span></label>
+            <label class="rol"><input type="radio" name="rol" value="recolector">
+              <strong><i data-icon="sprout" data-size="18"></i>Recolector o recolectora</strong>
+              <span>Recolecto, cultivo, pesco o crío ingredientes y sé en qué meses se dan en mi zona.</span></label>
+            <label class="rol"><input type="radio" name="rol" value="investigador">
+              <strong><i data-icon="book-open-text" data-size="18"></i>Investigador o investigadora</strong>
+              <span>Documento saberes con comunidades y registro recetas a nombre de quien las guarda.</span></label>
           </div>
         </fieldset>
+        <div class="dos-columnas" data-datos-recolector hidden>
+          <div class="campo">
+            <label for="idEstado">Estado donde recolectas *</label>
+            <div class="entrada"><select id="idEstado" name="idEstado" data-estados><option value="">Elige el estado</option></select><i data-icon="chevron-down"></i></div>
+          </div>
+          <div class="campo">
+            <label for="zonaTrabajo">Zona de trabajo *</label>
+            <div class="entrada"><input id="zonaTrabajo" name="zonaTrabajo" maxlength="80" placeholder="Región, ejido o comunidad"></div>
+            <p class="ayuda">Nunca escribas tu domicilio.</p>
+          </div>
+        </div>
+        <div class="campo" data-datos-investigador hidden>
+          <label for="institucion">Institución *</label>
+          <div class="entrada"><input id="institucion" name="institucion" maxlength="80" placeholder="Universidad, museo u organización"></div>
+        </div>
         <div class="campo">
           <label for="nombre">Nombre completo *</label>
           <div class="entrada"><input id="nombre" name="nombreCompleto" autocomplete="name" placeholder="Ana López" required maxlength="60"></div>

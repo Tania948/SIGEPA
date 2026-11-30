@@ -15,6 +15,10 @@ const TABLAS = [
   'favorito', 'comentario', 'paso', 'receta_ingrediente', 'receta',
   'usuario', 'ingrediente', 'lengua', 'region', 'municipio', 'estado', 'tipo_usuario',
 ];
+/** Tablas de la extensión de roles (database/roles.sql), también en orden de borrado. */
+const TABLAS_ROLES = [
+  'ubicacion_restringida', 'alerta_ingrediente', 'registro_asistido', 'registro_temporada', 'investigador', 'recolector',
+];
 const VISTAS = ['v_receta_ficha', 'v_recetas_por_estado'];
 
 async function tablasExistentes(conexion: Connection) {
@@ -35,8 +39,19 @@ async function tieneColumna(conexion: Connection, tabla: string, columna: string
 async function borrarTodo(conexion: Connection) {
   await conexion.query('SET FOREIGN_KEY_CHECKS = 0');
   for (const v of VISTAS) await conexion.query(`DROP VIEW IF EXISTS ${v}`);
-  for (const t of TABLAS) await conexion.query(`DROP TABLE IF EXISTS ${t}`);
+  for (const t of [...TABLAS_ROLES, ...TABLAS]) await conexion.query(`DROP TABLE IF EXISTS ${t}`);
   await conexion.query('SET FOREIGN_KEY_CHECKS = 1');
+}
+
+/**
+ * Extensión de roles (recolector, investigador, administrador). El archivo es idempotente:
+ * crea solo lo que falta y no toca datos existentes, por eso se ejecuta en cada arranque.
+ */
+async function aplicarRoles(conexion: Connection, carpetaSql: string, log: (m: string) => void) {
+  const antes = await tablasExistentes(conexion);
+  await conexion.query(readFileSync(join(carpetaSql, 'roles.sql'), 'utf8'));
+  const nuevas = TABLAS_ROLES.filter((t) => !antes.has(t));
+  if (nuevas.length) log(`[base] Extensión de roles aplicada: ${nuevas.join(', ')}.`);
 }
 
 export async function prepararBaseDeDatos(
@@ -81,6 +96,7 @@ export async function prepararBaseDeDatos(
       }
       if (presentes.length === TABLAS.length) {
         log('[base] Las tablas ya existen; no se modifican.');
+        await aplicarRoles(conexion, carpetaSql, log);
         return { creada: false };
       }
       // Faltan tablas del esquema nuevo: una creación anterior se interrumpió. Solo se limpia
@@ -97,7 +113,8 @@ export async function prepararBaseDeDatos(
     await conexion.query(readFileSync(join(carpetaSql, 'esquema.sql'), 'utf8'));
     log('[base] Cargando datos de ejemplo (datos.sql)…');
     await conexion.query(readFileSync(join(carpetaSql, 'datos.sql'), 'utf8'));
-    log('[base] Lista: 12 tablas, 2,475 municipios, 21 cuentas y 68 recetas.');
+    await aplicarRoles(conexion, carpetaSql, log);
+    log('[base] Lista: 18 tablas, 2,475 municipios, 24 cuentas y 68 recetas.');
     return { creada: true };
   } finally {
     await conexion.end();

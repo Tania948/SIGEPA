@@ -15,6 +15,10 @@ export class AuthController {
   @Post('login') @HttpCode(200) @Throttle({ default: { limit: 10, ttl: 60_000 } })
   login(@Body() dto: LoginDto) { return this.auth.iniciarSesion(dto); }
 
+  /** Vuelve a emitir el token con el rol actual (el administrador pudo cambiarlo). */
+  @Post('renovar') @HttpCode(200) @UseGuards(SesionGuard)
+  renovar(@UsuarioActual() s: SesionUsuario) { return this.auth.renovar(s.idUs); }
+
   @Get('yo') @UseGuards(SesionGuard)
   yo(@UsuarioActual() s: SesionUsuario) { return this.auth.perfil(s.idUs); }
 }

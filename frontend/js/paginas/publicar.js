@@ -7,6 +7,7 @@ import { montarLayout, ruta } from "../componentes/layout.js";
 import { borradores } from "../nucleo/local.js";
 import { cargarMunicipios, contiene, crearAtlas } from "../componentes/mapa-mexico.js";
 import { activarDictado, hayDictado } from "../componentes/dictado.js";
+import { ROL, hoyISO, puedePublicar } from "../nucleo/roles.js";
 
 montarLayout("publicar");
 if (!requerirSesion()) throw new Error("Sin sesión");
@@ -19,11 +20,33 @@ let idBorrador = parametro("borrador");
 let urlImagen = "";
 let estados = [];
 
-$("[data-ruta]").outerHTML = ruta([["Inicio", "index.html"], ["Mi perfil", "mi-perfil.html"], [idReceta ? "Editar receta" : "Publicar receta"]]);
 const u = sesion.usuario;
+// Registro asistido: las cuentas de investigación capturan a nombre de una persona portadora.
+const asistido = u.tipoUsu === ROL.INVESTIGADOR;
+$("[data-ruta]").outerHTML = ruta([["Inicio", "index.html"], asistido ? ["Panel de investigación", "investigacion.html"] : ["Mi perfil", "mi-perfil.html"],
+  [idReceta ? "Editar receta" : asistido ? "Registro asistido" : "Publicar receta"]]);
+if (asistido) {
+  $("[data-asistido]").hidden = false;
+  $("[data-titulo]").textContent = "Registro asistido: un saber que no se pierde.";
+  document.querySelector(".editor-encabezado .eyebrow").textContent = "REGISTRO ASISTIDO · INVESTIGACIÓN";
+  document.querySelector(".editor-encabezado .texto").textContent = "Escribe la receta como te la cuenta la persona, con sus palabras. Los campos con * son obligatorios.";
+  $("[data-texto-consentimiento]").textContent = "La persona portadora y su comunidad están de acuerdo en compartir este saber, y le leí en voz alta lo que capturé.";
+  $("[data-texto-propia]").textContent = "Tengo permiso de la persona para compartir la receta y las fotografías.";
+  form.fechaConsentimiento.max = hoyISO();
+  form.fechaConsentimiento.value = hoyISO();
+}
 
-/* ---------- Solo portadores de saberes (tipoUsu 3) y administradores (1) publican ---------- */
-if (u.tipoUsu === 2) {
+/* ---------- Publican portadores, investigadores (registro asistido) y el equipo ---------- */
+if (u.tipoUsu === ROL.RECOLECTOR) {
+  $("[data-puerta]").hidden = false;
+  document.querySelector(".editor").hidden = true;
+  $("[data-estado-doc]").hidden = true;
+  $("[data-titulo]").textContent = "Tu aporte es el calendario de temporada.";
+  $("[data-puerta] h2").textContent = "Tu cuenta es de recolector o recolectora.";
+  $("[data-puerta-texto]").innerHTML = "Registras qué ingredientes se obtienen en tu zona y en qué meses. Las recetas las comparten portadoras y portadores de saberes; si también guardas recetas de tu comunidad, pide al equipo de SIGEPA que cambie tu rol.";
+  $("[data-puerta] ul").hidden = true;
+  $("[data-hacerme-portador]").outerHTML = `<a class="btn btn--primario" href="recolector.html">${icon("sprout", 18)}Ir a mis registros de temporada</a>`;
+} else if (!puedePublicar(u.tipoUsu)) {
   $("[data-puerta]").hidden = false;
   document.querySelector(".editor").hidden = true;
   $("[data-estado-doc]").hidden = true;
@@ -40,7 +63,9 @@ if (u.tipoUsu === 2) {
     }
   });
 }
-$("[data-publicando]").textContent = `Publicando como ${[u.nombre, u.apPat].filter(Boolean).join(" ")}`;
+$("[data-publicando]").textContent = asistido
+  ? `Registrando como ${[u.nombre, u.apPat].filter(Boolean).join(" ")} a nombre de la persona portadora`
+  : `Publicando como ${[u.nombre, u.apPat].filter(Boolean).join(" ")}`;
 form.dificultad.insertAdjacentHTML("beforeend", DIFICULTADES.map((d) => `<option>${d}</option>`).join(""));
 form.tipoPlatillo.insertAdjacentHTML("beforeend", TIPOS_PLATILLO.map((d) => `<option>${d}</option>`).join(""));
 
@@ -155,7 +180,7 @@ $("[data-foto-enlace]").addEventListener("change", (e) => {
 const nombreEstado = () => estados.find((e) => e.idEstado === Number(form.idEstado.value))?.nomEstado ?? "";
 let municipios = [];
 // Si la cuenta aún no es de portador, el editor está oculto: no se crea el mapa (Leaflet necesita un contenedor visible).
-const atlas = u.tipoUsu === 2
+const atlas = !puedePublicar(u.tipoUsu)
   ? { verPais() {}, async seleccionarEstado() {}, seleccionarMunicipio() {}, marcar() {} }
   : crearAtlas($("[data-mapa-elegir]"), { rueda: true, alClicMapa: (p) => marcarPunto(p.lat, p.lng) });
 
@@ -239,6 +264,10 @@ function leer() {
     consejo: form.consejo.value.trim() || undefined,
     licencia: form.licencia.value || "saber-comunitario",
     consentimiento: form.consentimiento.checked,
+    registroAsistido: asistido ? {
+      nombrePortador: form.nombrePortador.value.trim(), comunidad: form.comunidad.value.trim(),
+      medioConsentimiento: form.medioConsentimiento.value, fechaConsentimiento: form.fechaConsentimiento.value,
+    } : undefined,
   };
 }
 
@@ -264,6 +293,12 @@ function llenar(d) {
   (d.ingredientes?.length ? d.ingredientes : [{}, {}, {}]).forEach((i) => cajaIngredientes.appendChild(filaIngrediente(i)));
   cajaPasos.innerHTML = "";
   (d.pasos?.length ? d.pasos : [{}, {}]).forEach((p) => cajaPasos.appendChild(filaPaso(p)));
+  if (asistido && d.registroAsistido) {
+    form.nombrePortador.value = d.registroAsistido.nombrePortador ?? "";
+    form.comunidad.value = d.registroAsistido.comunidad ?? "";
+    form.medioConsentimiento.value = d.registroAsistido.medioConsentimiento ?? "verbal";
+    form.fechaConsentimiento.value = d.registroAsistido.fechaConsentimiento ?? hoyISO();
+  }
   numerar(); pintarFoto(); cargarRegiones(); cargarMunicipiosEstado(d.cveMun ?? "");
 }
 
@@ -312,6 +347,12 @@ form.addEventListener("submit", async (e) => {
   else if (!ok.pasos) faltan.push("ingredientes con cantidad y al menos un paso");
   if (!ok.detalles) faltan.push("porciones y tiempo total");
   if (!d.dificultad || !d.tipoPlatillo) faltan.push("la dificultad y el tipo de platillo");
+  if (asistido) {
+    const ra = d.registroAsistido;
+    if (ra.nombrePortador.length < 3 || ra.comunidad.length < 2) faltan.push("el nombre y la comunidad de la persona portadora");
+    if (!ra.fechaConsentimiento) faltan.push("la fecha del consentimiento");
+    else if (ra.fechaConsentimiento > hoyISO()) faltan.push("una fecha de consentimiento que no sea futura");
+  }
   if (!form.consentimiento.checked || !form.propia.checked || !form.terminos.checked) faltan.push("aceptar las tres casillas finales");
   if (faltan.length) {
     mostrarAlerta(alerta, `Antes de publicar, completa: ${faltan.join("; ")}.`);
@@ -356,10 +397,9 @@ if (hayDictado) document.querySelectorAll("[data-ayuda-dictado]").forEach((e) =>
       mostrarAlerta(alerta, err.message);
     }
   }
-  if (idReceta) {
-    $("[data-titulo]").textContent = "Actualiza tu receta.";
-    $("[data-publicar]").innerHTML = `${icon("check", 18)}Guardar cambios`;
-  }
+  if (idReceta && !asistido) $("[data-titulo]").textContent = "Actualiza tu receta.";
+  if (idReceta) $("[data-publicar]").innerHTML = `${icon("check", 18)}Guardar cambios`;
+  else if (asistido) $("[data-publicar]").innerHTML = `${icon("arrow-up-right", 18)}Enviar registro asistido`;
   llenar(datos);
   hydrateIcons();
   revisar();

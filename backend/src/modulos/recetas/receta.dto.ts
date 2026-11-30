@@ -16,6 +16,14 @@ export class PasoDto {
   @IsString() @MinLength(3) @MaxLength(1200) texto: string;
 }
 
+/** Datos del portador o portadora cuando un investigador captura la receta a su nombre. */
+export class RegistroAsistidoDto {
+  @IsString() @MinLength(3, { message: 'Escribe el nombre del portador o portadora.' }) @MaxLength(80) nombrePortador: string;
+  @IsString() @MinLength(2, { message: 'Escribe la comunidad del portador o portadora.' }) @MaxLength(80) comunidad: string;
+  @IsIn(['verbal', 'escrito', 'grabacion'], { message: 'Elige cómo dio su consentimiento.' }) medioConsentimiento: 'verbal' | 'escrito' | 'grabacion';
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Escribe la fecha en que dio su consentimiento.' }) fechaConsentimiento: string;
+}
+
 export class RecetaDto {
   @IsString() @MinLength(3) @MaxLength(30, { message: 'El nombre de la receta admite hasta 30 caracteres.' }) nombreReceta: string;
   @IsString() @MinLength(20, { message: 'Cuenta un poco más sobre la receta y su historia.' }) @MaxLength(4000) descripcion: string;
@@ -48,6 +56,8 @@ export class RecetaDto {
   /** /uploads/… (foto subida) o un enlace https a una foto con licencia libre. */
   @IsOptional() @IsString() @MaxLength(255) @Matches(/^(\/uploads\/[\w.-]+|https:\/\/\S+)$/, { message: 'La foto debe ser un archivo subido o un enlace https.' })
   urlImagen?: string;
+  /** Obligatorio para cuentas de investigación (registro asistido); se ignora para los demás roles. */
+  @IsOptional() @ValidateNested() @Type(() => RegistroAsistidoDto) registroAsistido?: RegistroAsistidoDto;
 }
 
 export class ValidacionDto {

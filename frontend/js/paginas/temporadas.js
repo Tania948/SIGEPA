@@ -4,6 +4,7 @@ import { hydrateIcons, icon } from "../nucleo/icons.js";
 import { montarLayout, ruta } from "../componentes/layout.js";
 import { cargando, estadoVacio } from "../componentes/componentes.js";
 import { crearAtlas } from "../componentes/mapa-mexico.js";
+import { capital, fechaCorta } from "../nucleo/roles.js";
 
 montarLayout("temporadas");
 document.querySelector("[data-ruta]").outerHTML = ruta([["Inicio", "index.html"], ["Calendario de temporada"]]);
@@ -27,15 +28,25 @@ function pintarMeses() {
   document.querySelector("[data-mes-titulo]").textContent = MESES[mes].toLowerCase();
 }
 
+/** Aviso de veda o riesgo (lo publica el administrador). */
+function avisoAlerta(a) {
+  const veda = a.vedaTexto ? ` Veda: ${esc(a.vedaTexto)}${a.nomEstado ? ` en ${esc(a.nomEstado)}` : ""}.` : a.nomEstado ? ` En ${esc(a.nomEstado)}.` : "";
+  return `<p class="aviso-alerta aviso-alerta--${a.vedaActiva ? "veda" : a.nivelRiesgo}">${icon("triangle-alert", 16)}
+    <span><b>${a.vedaActiva ? "En veda este mes" : esc(a.nivelTexto)}.</b> ${esc(a.motivo)}${veda} <span class="texto-xs">Fuente: ${esc(a.fuente)}</span></span></p>`;
+}
+
 function tarjeta(i, n) {
+  const insignias = (i.alertas ?? []).map((a) => `<span class="nivel nivel--${a.vedaActiva ? "alto" : a.nivelRiesgo}">${a.vedaActiva ? "En veda" : esc(a.nivelTexto)}</span>`).join(" ");
   return `
     <article class="ingrediente-temporada" tabindex="0" data-indice="${n}">
       <header>
         <span class="icono-circulo icono-circulo--chico">${icon(ICONO_TIPO[i.tipo] ?? "leaf", 20)}</span>
-        <div><h2>${esc(i.nombre)}</h2><p class="texto-xs"><span class="insignia">${esc(i.tipo)}</span> ${esc(i.temporada)}</p></div>
+        <div><h2>${esc(i.nombre)}</h2><p class="texto-xs"><span class="insignia">${esc(i.tipo)}</span> ${esc(i.temporada)} ${insignias}</p></div>
       </header>
+      ${(i.alertas ?? []).map(avisoAlerta).join("")}
       <p class="texto-sm">${esc(i.donde)}</p>
       ${i.cuidado ? `<p class="cuidado">${icon("info", 16)} ${esc(i.cuidado)}</p>` : ""}
+      ${i.registro ? `<p class="texto-xs registro-credito">${icon("sprout", 14)} Registrado por <b>${esc(i.registro.autor ?? "un recolector")}</b>${i.registro.zonaTrabajo ? ` (${esc(i.registro.zonaTrabajo)})` : ""} · Fuente: ${esc(i.registro.fuente)} · Verificado el ${fechaCorta(i.registro.fechaVerificacion)}</p>` : ""}
       <p class="estados-chips">${i.estados.map((e) => `<a class="chip" href="estado.html?id=${e.idEstado}">${esc(e.nomEstado)}</a>`).join("")}</p>
       ${i.recetas.length ? `<p class="texto-sm"><strong>En recetas:</strong> ${i.recetas.map((r) => `<a class="enlace" href="receta.html?id=${r.idReceta}">${esc(r.nombreReceta)}</a>`).join(", ")}</p>` : ""}
     </article>`;
@@ -63,11 +74,16 @@ async function cargar() {
   }
   const lugar = datos.estado ? `en ${datos.estado.nomEstado}` : "en México";
   const propios = datos.ingredientes.filter((i) => !i.todoElAnio).length;
-  lista.innerHTML = datos.ingredientes.length
+  const enVeda = (datos.alertas ?? []).filter((a) => a.vedaActiva);
+  const panelVedas = enVeda.length ? `<section class="panel aviso-vedas" aria-label="Ingredientes en veda">
+      <h2 class="titulo-sm">${icon("triangle-alert", 20)} En veda en ${MESES[mes].toLowerCase()}</h2>
+      <p class="texto-sm">No los recolectes ni los compres en esta temporada: ${enVeda.map((a) => `<b>${esc(capital(a.ingrediente))}</b>${a.nomEstado ? ` (${esc(a.nomEstado)})` : ""}`).join(", ")}.</p>
+    </section>` : "";
+  lista.innerHTML = panelVedas + (datos.ingredientes.length
     ? `<p class="texto-sm temporada__resumen">${datos.ingredientes.length} ingredientes ${lugar} en ${MESES[mes].toLowerCase()}${propios ? `, ${propios} propios de esta época` : ""}.
          <button type="button" class="enlace" data-preguntar="¿Qué se recolecta ${datos.estado ? `en ${datos.estado.nomEstado} ` : ""}en esta temporada?">${icon("bot-message-square", 16)} Pregúntale al asistente</button></p>`
       + datos.ingredientes.map(tarjeta).join("")
-    : estadoVacio(`No tenemos ingredientes registrados ${lugar} para ${MESES[mes].toLowerCase()}.`);
+    : estadoVacio(`No tenemos ingredientes registrados ${lugar} para ${MESES[mes].toLowerCase()}.`));
   hydrateIcons();
   if (datos.ingredientes.length) mostrarEnMapa(0);
   else { atlas.mostrarPuntos([]); atlas.resaltarEstados(estado ? [Number(estado)] : []); }

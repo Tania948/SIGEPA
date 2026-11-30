@@ -10,6 +10,13 @@ const CAMPOS: Record<string, string> = {
   licencia: 'la licencia', urlImagen: 'la foto', comentario: 'el comentario', mensaje: 'el mensaje',
   nombreCompleto: 'el nombre completo', usuario: 'el usuario', contrasenia: 'la contraseña', email: 'el correo',
   apPat: 'el apellido paterno', apMat: 'el apellido materno', estadoValidacion: 'el estado de validación',
+  nombrePortador: 'el nombre del portador o portadora', comunidad: 'la comunidad',
+  medioConsentimiento: 'el medio del consentimiento', fechaConsentimiento: 'la fecha del consentimiento',
+  zonaTrabajo: 'la zona de trabajo', institucion: 'la institución', ingrediente: 'el ingrediente',
+  tipoObtencion: 'el tipo de obtención', mesInicio: 'el mes de inicio', mesFin: 'el mes de fin', donde: 'dónde se obtiene',
+  cuidado: 'la recomendación de cuidado', fuente: 'la fuente', fechaVerificacion: 'la fecha de verificación',
+  nivelRiesgo: 'el nivel de riesgo', mesInicioVeda: 'el inicio de la veda', mesFinVeda: 'el fin de la veda',
+  motivo: 'el motivo', tipoUsu: 'el rol', idEstado: 'el estado',
 };
 
 /** Listas cuyos elementos se nombran por su posición: «Paso 2», «Ingrediente 1». */
@@ -51,7 +58,9 @@ export function mensajesValidacion(errores: ValidationError[], prefijo = '', lis
     const enLista = lista && Number.isInteger(indice);
     const prefijoHijo = enLista ? `${LISTAS[lista]} ${indice + 1} · ` : prefijo;
     if (e.constraints) {
-      const [regla, msg] = Object.entries(e.constraints)[0];
+      // Si el DTO trae un mensaje propio (ya en español y más claro), se usa ese primero.
+      const reglas = Object.entries(e.constraints);
+      const [regla, msg] = reglas.find(([, m]) => !m.startsWith(`${e.property} `) && !m.startsWith('each value')) ?? reglas[0];
       const texto = traducir(regla, msg, e.property);
       salida.push(prefijo + mayuscula(texto));
     }

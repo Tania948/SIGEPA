@@ -2,7 +2,8 @@
 
 Modelo relacional normalizado a **tercera forma normal (3FN)**, implementado en MySQL 8 (compatible con MariaDB 10.4+
 y TiDB Cloud). El script está en [`database/esquema.sql`](../database/esquema.sql) y los datos en
-[`database/datos.sql`](../database/datos.sql).
+[`database/datos.sql`](../database/datos.sql). Las tablas de los roles recolector, investigador y administrador
+están en [`database/roles.sql`](../database/roles.sql), que la API aplica en cada arranque sin borrar datos.
 
 | Tipo | Tablas |
 |---|---|
@@ -10,10 +11,12 @@ y TiDB Cloud). El script está en [`database/esquema.sql`](../database/esquema.s
 | Entidades principales | `usuario`, `receta` |
 | Dependientes | `paso` (composición 1:N de receta), `comentario` |
 | Asociativas (M:N) | `receta_ingrediente`, `favorito` |
+| Datos de rol (1:1 con usuario) | `recolector`, `investigador` |
+| Roles (`roles.sql`) | `registro_temporada`, `alerta_ingrediente`, `registro_asistido`, `ubicacion_restringida` |
 | Vistas | `v_recetas_por_estado`, `v_receta_ficha` |
 
-Datos de ejemplo: 3 roles, 32 estados, 2,475 municipios (INEGI), 48 regiones, 15 lenguas, 196 ingredientes,
-21 cuentas, 68 recetas con 327 ingredientes y 208 pasos, 4 comentarios y 6 favoritos.
+Datos de ejemplo: 6 roles, 32 estados, 2,475 municipios (INEGI), 48 regiones, 15 lenguas, 196 ingredientes,
+24 cuentas, 68 recetas con 327 ingredientes y 208 pasos, 4 comentarios y 6 favoritos.
 
 ---
 
@@ -33,6 +36,12 @@ Datos de ejemplo: 3 roles, 32 estados, 2,475 municipios (INEGI), 48 regiones, 15
 | paso | Paso de preparación de una receta. | (idReceta, numPaso) | idReceta | receta 1:N paso (composición) |
 | comentario | Comentario de un usuario sobre una receta, con moderación. | idComentario | idReceta, idUsuario | receta 1:N; usuario 1:N |
 | favorito | Receta que un usuario guarda (resuelve usuario M:N receta). | (idUs, idReceta) | idUs, idReceta | usuario 1:N; receta 1:N |
+| recolector | Datos propios de una cuenta recolectora: estado y zona de trabajo. | idUs | idUs, idEstado | usuario 1:1 recolector |
+| investigador | Datos propios de una cuenta investigadora: institución. | idUs | idUs | usuario 1:1 investigador |
+| registro_temporada | Cuándo y cómo se obtiene un ingrediente en un estado, con fuente y fecha (RF15). | idRegistro | idUs, idIngrediente, idEstado | usuario 1:N; ingrediente 1:N; estado 1:N |
+| alerta_ingrediente | Alerta de veda o riesgo de un ingrediente, nacional o por estado. | idAlerta | idIngrediente, idEstado, idUs | ingrediente 1:N; estado 1:N (opcional) |
+| registro_asistido | Receta que un investigador registró por un portador que no usa la plataforma. | idReceta | idReceta | receta 1:1 (opcional) |
+| ubicacion_restringida | Receta cuyo punto exacto se oculta al público. | idReceta | idReceta, idUs | receta 1:1 (opcional) |
 
 Las dos relaciones muchos a muchos del dominio (una receta tiene muchos ingredientes y un ingrediente aparece en
 muchas recetas; un usuario guarda muchas recetas y una receta la guardan muchos usuarios) se resuelven con tablas
@@ -58,6 +67,14 @@ erDiagram
     RECETA ||--o{ COMENTARIO : "recibe"
     USUARIO ||--o{ COMENTARIO : "escribe"
     USUARIO ||--o{ FAVORITO : "guarda"
+    USUARIO ||--o| RECOLECTOR : "es"
+    USUARIO ||--o| INVESTIGADOR : "es"
+    USUARIO ||--o{ REGISTRO_TEMPORADA : "registra"
+    INGREDIENTE ||--o{ REGISTRO_TEMPORADA : "se obtiene"
+    ESTADO ||--o{ REGISTRO_TEMPORADA : "ubica"
+    INGREDIENTE ||--o{ ALERTA_INGREDIENTE : "tiene"
+    RECETA ||--o| REGISTRO_ASISTIDO : "se registró por"
+    RECETA ||--o| UBICACION_RESTRINGIDA : "oculta"
     RECETA ||--o{ FAVORITO : "es guardada"
 
     TIPO_USUARIO {
@@ -163,7 +180,7 @@ Convención: tablas en minúsculas y en singular; atributos en camelCase; restri
 
 | Atributo | Tipo de dato | Restricción | Descripción |
 |---|---|---|---|
-| idTipo | TINYINT | PK, NOT NULL | 1 = Moderador, 2 = Usuario, 3 = Portador de saberes. |
+| idTipo | TINYINT | PK, NOT NULL | 1 = Moderador, 2 = Usuario, 3 = Portador de saberes, 4 = Recolector, 5 = Investigador, 6 = Administrador. |
 | nomTipo | VARCHAR(30) | NOT NULL, UNIQUE | Nombre del rol. |
 | descripcion | VARCHAR(150) | NOT NULL | Qué puede hacer el rol. |
 
@@ -283,6 +300,73 @@ Convención: tablas en minúsculas y en singular; atributos en camelCase; restri
 | idReceta | INT | PK, FK → receta (ON DELETE CASCADE) | Receta guardada. |
 | fechaFavorito | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Cuándo la guardó. |
 
+### recolector
+
+| Atributo | Tipo de dato | Restricción | Descripción |
+|---|---|---|---|
+| idUs | INT | PK, FK → usuario (ON DELETE CASCADE) | Cuenta recolectora. |
+| idEstado | TINYINT | FK → estado, NOT NULL | Estado donde recolecta o produce. |
+| zonaTrabajo | VARCHAR(80) | NOT NULL | Región, ejido o comunidad (nunca un domicilio). |
+
+### investigador
+
+| Atributo | Tipo de dato | Restricción | Descripción |
+|---|---|---|---|
+| idUs | INT | PK, FK → usuario (ON DELETE CASCADE) | Cuenta investigadora. |
+| institucion | VARCHAR(80) | NOT NULL | Institución o proyecto al que pertenece. |
+
+### registro_temporada
+
+| Atributo | Tipo de dato | Restricción | Descripción |
+|---|---|---|---|
+| idRegistro | INT | PK, AUTO_INCREMENT | Identificador. |
+| idUs | INT | FK → usuario (RESTRICT), NOT NULL | Recolector responsable. |
+| idIngrediente | INT | FK → ingrediente, NOT NULL | Ingrediente registrado. |
+| idEstado | TINYINT | FK → estado, NOT NULL | Estado donde se obtiene. |
+| tipoObtencion | VARCHAR(12) | NOT NULL, CHECK | recoleccion, cultivo, pesca o crianza. |
+| mesInicio, mesFin | TINYINT | NOT NULL, CHECK 1–12 | Meses de la temporada (puede cruzar el año, p. ej. 11 a 2). |
+| donde | VARCHAR(300) | NOT NULL | Cómo y dónde se obtiene, sin coordenadas. |
+| cuidado | VARCHAR(300) | NULL | Recomendación de recolección responsable. |
+| fuente | VARCHAR(120) | NOT NULL | De dónde viene el dato (RF15). |
+| fechaVerificacion | DATE | NOT NULL | Cuándo se verificó (no puede ser futura). |
+| fechaRegistro | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Cuándo se capturó. |
+| estadoValidacion | VARCHAR(20) | NOT NULL, CHECK, DEFAULT pendiente | pendiente, validada o rechazada. Al editarlo vuelve a pendiente. |
+
+### alerta_ingrediente
+
+| Atributo | Tipo de dato | Restricción | Descripción |
+|---|---|---|---|
+| idAlerta | INT | PK, AUTO_INCREMENT | Identificador. |
+| idIngrediente | INT | FK → ingrediente, NOT NULL | Ingrediente en riesgo o veda. |
+| idEstado | TINYINT | FK → estado, NULL | Estado al que aplica; NULL = todo el país. |
+| nivelRiesgo | VARCHAR(5) | NOT NULL, CHECK | bajo, medio o alto. |
+| mesInicioVeda, mesFinVeda | TINYINT | NULL, CHECK 1–12, los dos o ninguno | Meses de veda. |
+| motivo | VARCHAR(300) | NOT NULL | Por qué se emite la alerta. |
+| fuente | VARCHAR(120) | NOT NULL | Norma o institución que la respalda (RF15). |
+| fechaVerificacion | DATE | NOT NULL | Cuándo se verificó. |
+| activa | BOOLEAN | NOT NULL, DEFAULT TRUE | Si se muestra al público. |
+| idUs | INT | FK → usuario, NOT NULL | Administrador responsable. |
+| fechaRegistro | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Cuándo se publicó. |
+
+### registro_asistido
+
+| Atributo | Tipo de dato | Restricción | Descripción |
+|---|---|---|---|
+| idReceta | INT | PK, FK → receta (ON DELETE CASCADE) | Receta registrada por un investigador. |
+| nombrePortador | VARCHAR(80) | NOT NULL | Persona portadora a quien se atribuye el saber. |
+| comunidad | VARCHAR(80) | NOT NULL | Comunidad de la persona portadora. |
+| medioConsentimiento | VARCHAR(12) | NOT NULL, CHECK | verbal, escrito o grabacion. |
+| fechaConsentimiento | DATE | NOT NULL | Cuándo dio su consentimiento. |
+
+### ubicacion_restringida
+
+| Atributo | Tipo de dato | Restricción | Descripción |
+|---|---|---|---|
+| idReceta | INT | PK, FK → receta (ON DELETE CASCADE) | Receta con el punto oculto. |
+| motivo | VARCHAR(200) | NOT NULL | Por qué se oculta (lugar sagrado, de recolección, etc.). |
+| idUs | INT | FK → usuario, NOT NULL | Administrador que la restringió. |
+| fecha | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Cuándo se restringió. |
+
 ---
 
 ## 4. Normalización
@@ -322,6 +406,10 @@ depende de (idReceta, numPaso), y en `favorito` la fecha depende del par (idUs, 
 | favorito → usuario, receta | CASCADE | Un favorito no tiene sentido sin alguna de las dos partes. |
 | municipio, region → estado | RESTRICT (también al actualizar) | Las claves INEGI no cambian. |
 | usuario → tipo_usuario | RESTRICT | No se borra un rol en uso. |
+| recolector, investigador → usuario | CASCADE | Los datos del rol no existen sin la cuenta. |
+| registro_temporada → usuario, ingrediente | RESTRICT | Conserva quién registró el dato (RF15). |
+| alerta_ingrediente → ingrediente, usuario | RESTRICT | Conserva el responsable de la alerta. |
+| registro_asistido, ubicacion_restringida → receta | CASCADE | Son extensiones de la receta. |
 
 ## 6. Reglas de negocio
 
@@ -334,12 +422,20 @@ En la base (CHECK, UNIQUE y llaves foráneas):
 - Una receta **solo puede estar validada si tiene consentimiento** (`ck_receta_consentimiento`).
 - Un ingrediente no se repite en la misma receta (PK compuesta) y cada posición de la lista es única.
 - Un usuario no guarda dos veces la misma receta (PK compuesta de `favorito`).
+- Registros de temporada y alertas solo aceptan meses de 1 a 12; una veda lleva sus dos meses o ninguno.
+- El medio de consentimiento de un registro asistido es verbal, escrito o grabación.
 
 En la API (`backend/src/modulos/recetas/recetas.service.ts`), porque dependen de varias tablas:
 
 - La región elegida debe ser del mismo estado que el municipio.
 - El municipio debe pertenecer al estado que eligió la persona.
 - Receta, ingredientes y pasos se guardan en **una transacción**: o se guarda todo o nada.
+- Una receta publicada por un investigador **debe** traer su registro asistido (portador, comunidad y
+  consentimiento); se guarda en la misma transacción.
+- La cuenta recolectora o investigadora se crea junto con su fila en `recolector` o `investigador`; el administrador
+  no puede cambiarse su propio rol.
+- Si una receta tiene `ubicacion_restringida`, la API devuelve latitud y longitud en `null` a todos menos a su
+  autor y al equipo (moderador y administrador); ni el mapa ni el GeoJSON de datos abiertos muestran su punto.
 - Si una región, lengua o ingrediente nuevo no existe en su catálogo, se agrega (el catálogo crece con la comunidad
   y el moderador lo revisa al validar la receta).
 

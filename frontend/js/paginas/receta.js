@@ -1,5 +1,6 @@
 // Pantalla: Receta (detalle)
 import { api, esc, parametro, sesion } from "../nucleo/api.js";
+import { esEquipo, fechaCorta } from "../nucleo/roles.js";
 import { activarFavoritos, avatar, estadoVacio, fotoVacia, mostrarAlerta, tarjetaReceta } from "../componentes/componentes.js";
 import { icon } from "../nucleo/icons.js";
 import { montarLayout, ruta } from "../componentes/layout.js";
@@ -85,7 +86,7 @@ async function pintarComentarios(id) {
         ${avatar(c.autor.nombre, 36)}
         <div><strong>${esc(c.autor.nombre)}</strong><time datetime="${c.fechaComentario}">${fecha(c.fechaComentario)}</time>
         <p>${esc(c.comentario)}</p>
-        ${sesion.usuario?.tipoUsu === 1 ? `<button class="enlace texto-sm" type="button" data-ocultar="${c.idComentario}">${icon("eye-off", 14)} Ocultar comentario</button>` : ""}</div>
+        ${esEquipo(sesion.usuario?.tipoUsu) ? `<button class="enlace texto-sm" type="button" data-ocultar="${c.idComentario}">${icon("eye-off", 14)} Ocultar comentario</button>` : ""}</div>
       </article>`).join("") || `<p class="texto-sm">Aún no hay comentarios. ¡Sé la primera persona en compartir cómo te quedó!</p>`}
     ${form}`;
   // El moderador oculta comentarios inapropiados (CU13): dejan de mostrarse a todos.
@@ -126,10 +127,12 @@ async function iniciar() {
   const estado = r.estado.nomEstado;
   const lugar = [r.localidad, estado].filter(Boolean).join(", ");
   let porciones = r.porciones || 1;
-  const nombreAutor = r.autor.nombre;
+  // Registro asistido: el saber es de la persona portadora; la cuenta autora (investigación) solo lo capturó.
+  const ra = r.registroAsistido;
+  const nombreAutor = ra ? ra.nombrePortador : r.autor.nombre;
   const primerNombre = nombreAutor.split(" ")[0];
   const credito = creditoFoto(r.urlImagen);
-  const esModerador = sesion.usuario?.tipoUsu === 1;
+  const esModerador = esEquipo(sesion.usuario?.tipoUsu);
   const aviso = r.estadoValidacion === "validada" ? ""
     : esModerador
       ? `<div class="alerta alerta--ok mod-barra" data-mod-barra>
@@ -161,7 +164,10 @@ async function iniciar() {
         ${r.descripcion ? `<p class="texto">${esc(r.descripcion)}</p>` : ""}
         <div class="receta-autor">
           ${avatar(nombreAutor, 46)}
-          <div><strong>${esc(nombreAutor)}</strong><span class="texto-xs" style="color:var(--c-terracota)">Portador(a) de saberes</span> · <a href="perfil.html?id=${r.autor.idUs}">Ver perfil y sus recetas →</a></div>
+          ${ra
+            ? `<div><strong>${esc(nombreAutor)}</strong><span class="texto-xs" style="color:var(--c-terracota)">Portador(a) de saberes · ${esc(ra.comunidad)}</span>
+                <span class="texto-xs receta-autor__asistido">${icon("book-open-text", 13)} Registro asistido por <a href="perfil.html?id=${r.autor.idUs}">${esc(r.autor.nombre)}</a> · consentimiento ${esc(ra.medioTexto.charAt(0).toLowerCase() + ra.medioTexto.slice(1))}, ${fechaCorta(ra.fechaConsentimiento)}</span></div>`
+            : `<div><strong>${esc(nombreAutor)}</strong><span class="texto-xs" style="color:var(--c-terracota)">Portador(a) de saberes</span> · <a href="perfil.html?id=${r.autor.idUs}">Ver perfil y sus recetas →</a></div>`}
         </div>
         <dl class="receta-datos" style="margin:0">
           <div><dt>Raciones</dt><dd>${r.porciones ? `${r.porciones} ${r.porciones === 1 ? "persona" : "personas"}` : "—"}</dd></div>
@@ -189,7 +195,11 @@ async function iniciar() {
             <h3>¿Dónde se cocina?</h3>
             <div class="mapa-chico" data-mapa-receta></div>
             <p class="texto-sm">${esc([r.localidad, r.municipio && r.municipio !== r.localidad ? `municipio de ${r.municipio}` : null, estado].filter(Boolean).join(", "))}</p>
-            <p class="texto-xs">Ubicación aproximada de la localidad de origen.</p>
+            <p class="texto-xs">${r.ubicacionRestringida ? `${icon("lock", 12)} Punto oculto al público (ubicación sensible): solo lo ven su autor y el equipo.` : "Ubicación aproximada de la localidad de origen."}</p>
+          </div>` : r.ubicacionRestringida ? `<div class="panel donde">
+            <h3>¿Dónde se cocina?</h3>
+            <p class="texto-sm">${esc([r.localidad, r.municipio && r.municipio !== r.localidad ? `municipio de ${r.municipio}` : null, estado].filter(Boolean).join(", "))}</p>
+            <p class="texto-xs">${icon("lock", 12)} El punto exacto no se publica para proteger a la comunidad y sus lugares.</p>
           </div>` : ""}
         ${r.consejo ? `<div class="consejo">${icon("cooking-pot", 24)}<h3>Un consejo de ${esc(primerNombre)}</h3><p>${esc(r.consejo)}</p></div>` : ""}
       </aside>

@@ -19,13 +19,18 @@
     <div class="coleccion-encabezado">
       <div>
         <p class="eyebrow">MODERACIÓN · CU13</p>
-        <h1 class="titulo-lg">Recetas por revisar</h1>
+        <h1 class="titulo-lg" data-titulo>Recetas por revisar</h1>
         <p class="texto" data-contador>Cargando la cola…</p>
       </div>
       <button class="btn btn--secundario" type="button" data-actualizar><i data-icon="rotate-ccw"></i>Actualizar</button>
     </div>
 
-    <section class="panel panel--crema mod-guia" aria-label="Qué revisar">
+    <nav class="pestanas" aria-label="Qué moderar" data-pestanas>
+      <a href="moderacion.html" data-pestana="recetas">Recetas <span data-n="recetas"></span></a>
+      <a href="moderacion.html?pestana=temporadas" data-pestana="temporadas">Registros de temporada <span data-n="temporadas"></span></a>
+    </nav>
+
+    <section class="panel panel--crema mod-guia" aria-label="Qué revisar" data-guia="recetas">
       <p class="eyebrow eyebrow--gris">ANTES DE APROBAR, REVISA</p>
       <ul>
         <li><i data-icon="heart-handshake" data-size="18"></i><span><b>Consentimiento:</b> la comunidad aceptó compartir la receta. Sin él, la base no permite aprobarla.</span></li>
@@ -34,6 +39,17 @@
         <li><i data-icon="list-checks" data-size="18"></i><span><b>Contenido:</b> ingredientes y pasos claros, lenguaje respetuoso y foto con licencia libre.</span></li>
       </ul>
       <p class="texto-sm">Al aprobar, la receta aparece en el mapa y la búsqueda. Al rechazar, solo su autor la ve; cuando la corrige, regresa a esta cola.</p>
+    </section>
+
+    <section class="panel panel--crema mod-guia" aria-label="Qué revisar en un registro de temporada" data-guia="temporadas" hidden>
+      <p class="eyebrow eyebrow--gris">ANTES DE APROBAR UN REGISTRO DE TEMPORADA, REVISA</p>
+      <ul>
+        <li><i data-icon="calendar-days" data-size="18"></i><span><b>Temporada:</b> los meses son razonables para el ingrediente y el estado.</span></li>
+        <li><i data-icon="map-pin" data-size="18"></i><span><b>Ubicación:</b> describe la región o el mercado; nunca un domicilio ni el punto exacto de recolección (RF12).</span></li>
+        <li><i data-icon="badge-info" data-size="18"></i><span><b>Fuente y fecha:</b> dice de dónde viene el dato y cuándo se verificó (RF15).</span></li>
+        <li><i data-icon="sprout" data-size="18"></i><span><b>Cuidado:</b> no promueve la sobreexplotación de especies silvestres ni contradice una veda.</span></li>
+      </ul>
+      <p class="texto-sm">Al aprobar, el registro aparece en el Calendario de temporada con el nombre del recolector. Al rechazarlo, solo su autor lo ve y puede corregirlo.</p>
     </section>
 
     <div class="alerta" hidden data-alerta role="status"></div>

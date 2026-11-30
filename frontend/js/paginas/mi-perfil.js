@@ -7,12 +7,13 @@ import {
 import { icon } from "../nucleo/icons.js";
 import { montarLayout, ruta } from "../componentes/layout.js";
 import { borradores, favoritos } from "../nucleo/local.js";
+import { ROL, puedePublicar } from "../nucleo/roles.js";
 
 montarLayout("perfil");
 if (!requerirSesion()) throw new Error("Sin sesión");
 const $ = (s) => document.querySelector(s);
-// Los usuarios (tipoUsu 2) no publican: su espacio son los favoritos.
-const esUsuario = sesion.usuario?.tipoUsu === 2;
+// Quien no publica recetas (usuario y recolector) tiene como espacio sus favoritos.
+const esUsuario = !puedePublicar(sesion.usuario?.tipoUsu);
 const pestana = parametro("pestana") === "favoritos" || esUsuario ? "favoritos" : "recetas";
 
 $("[data-ruta]").outerHTML = ruta([["Inicio", "index.html"], ["Mi perfil", "mi-perfil.html"], [pestana === "favoritos" ? "Favoritos" : "Mis recetas"]]);
@@ -28,6 +29,21 @@ function pintarPerfil() {
   $("[data-nombre]").textContent = nombre;
   $("[data-nombre]").insertAdjacentHTML("beforebegin", `<div>${insigniaRol(yo.tipoUsu)}</div>`);
   $("[data-correo]").textContent = `${yo.email} · Solo tú puedes ver tu correo`;
+  const datosRol = yo.recolector ? `Zona de trabajo: ${yo.recolector.zonaTrabajo}, ${yo.recolector.nomEstado}`
+    : yo.investigador ? `Institución: ${yo.investigador.institucion}` : "";
+  $("[data-datos-rol]").hidden = !datosRol;
+  $("[data-datos-rol]").textContent = datosRol;
+  // Acceso directo a la pantalla de trabajo de cada rol.
+  const BANDAS = {
+    [ROL.RECOLECTOR]: ["sprout", "Tus registros de temporada", "Registra ingredientes de tu zona y revisa cuáles ya aprobó el equipo.", "recolector.html", "Ir a mis registros"],
+    [ROL.INVESTIGADOR]: ["book-open-text", "Panel de investigación", "Cifras del acervo, datos abiertos y tus registros asistidos.", "investigacion.html", "Abrir el panel"],
+    [ROL.ADMINISTRADOR]: ["users", "Panel de administración", "Usuarios y roles, alertas de veda y ubicaciones sensibles.", "administracion.html", "Abrir el panel"],
+    [ROL.MODERADOR]: ["shield-check", "Moderación", "Recetas y registros de temporada que esperan tu revisión.", "moderacion.html", "Ir a la cola"],
+  };
+  const b = BANDAS[yo.tipoUsu];
+  $("[data-banda-rol]").innerHTML = b ? `<section class="banda banda--verde">
+      <div class="banda__mensaje">${icon(b[0], 30)}<div><h2>${b[1]}</h2><p>${b[2]}</p></div></div>
+      <a class="btn btn--primario" href="${b[3]}">${b[4]}</a></section>` : "";
   // Procedencia: el estado donde más recetas ha compartido (el diccionario no guarda dirección).
   const cuenta = {};
   misRecetas.forEach((r) => { const n = [r.localidad, r.estado.nomEstado].filter(Boolean).join(", "); cuenta[n] = (cuenta[n] ?? 0) + 1; });
@@ -110,16 +126,33 @@ activarFavoritos(cajaFav, { alQuitar: () => pintarFavoritos() });
 /* ---------- Editar perfil (columnas del diccionario: nombre, apPat, apMat, email) ---------- */
 const dialogo = $("[data-dialogo]");
 const formPerfil = $("[data-form-perfil]");
-$("[data-editar]").addEventListener("click", () => {
+function abrirEdicion() {
   ["nombre", "apPat", "apMat", "email"].forEach((k) => { formPerfil[k].value = yo[k] ?? ""; });
+  // Datos del rol: zona del recolector o institución del investigador.
+  $("[data-campos-recolector]").hidden = !yo.recolector;
+  $("[data-campos-investigador]").hidden = !yo.investigador;
+  if (yo.recolector) {
+    formPerfil.idEstado.innerHTML = Object.entries(estadosPorId).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
+    formPerfil.idEstado.value = String(yo.recolector.idEstado);
+    formPerfil.zonaTrabajo.value = yo.recolector.zonaTrabajo;
+  }
+  if (yo.investigador) formPerfil.institucion.value = yo.investigador.institucion;
   $("[data-alerta-perfil]").hidden = true;
   dialogo.showModal();
-});
+}
+$("[data-editar]").addEventListener("click", abrirEdicion);
 $("[data-cancelar]").addEventListener("click", () => dialogo.close());
 formPerfil.addEventListener("submit", async (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(formPerfil));
   if (!datos.nombre.trim() || !datos.apPat.trim()) return mostrarAlerta($("[data-alerta-perfil]"), "Escribe tu nombre y tu apellido paterno.");
+  if (yo.recolector) {
+    if (datos.zonaTrabajo.trim().length < 3) return mostrarAlerta($("[data-alerta-perfil]"), "Escribe tu zona de trabajo (región, ejido o comunidad).");
+    datos.idEstado = Number(datos.idEstado);
+  } else { delete datos.idEstado; delete datos.zonaTrabajo; }
+  if (yo.investigador) {
+    if (datos.institucion.trim().length < 3) return mostrarAlerta($("[data-alerta-perfil]"), "Escribe tu institución.");
+  } else delete datos.institucion;
   try {
     yo = await api("/usuarios/yo", { metodo: "PATCH", cuerpo: datos });
     const s = sesion.leer();
@@ -147,7 +180,9 @@ let estadosPorId = {};
     estadosPorId = Object.fromEntries(estados.map((e) => [e.idEstado, e.nomEstado]));
     pintarPerfil();
     pintarAportes();
-    if (yo.tipoUsu === 2) {
+    if (parametro("editar")) abrirEdicion();
+    if (!puedePublicar(yo.tipoUsu)) document.querySelector('[data-pestana="recetas"]').hidden = true;
+    if (yo.tipoUsu === ROL.USUARIO) {
       document.querySelector('[data-pestana="recetas"]').hidden = true;
       $("[data-vista=\"favoritos\"]").insertAdjacentHTML("afterbegin", `
         <section class="banda banda--crema">

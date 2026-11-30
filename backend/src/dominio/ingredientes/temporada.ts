@@ -23,3 +23,20 @@ export function enTemporada(temporada: string | undefined, mes: number): boolean
 /** Mes actual en la hora de México (0 = enero). */
 export const mesActual = () =>
   Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Mexico_City' }).format(new Date())) - 1;
+
+/**
+ * Rangos de meses guardados como números 1–12 (registro_temporada, alerta_ingrediente).
+ * El rango puede cruzar el año: 11 a 2 = noviembre, diciembre, enero y febrero.
+ */
+export function enRangoMeses(inicio: number, fin: number, mes: number): boolean {
+  const m = mes + 1; // mes llega 0 = enero
+  return inicio <= fin ? m >= inicio && m <= fin : m >= inicio || m <= fin;
+}
+
+/** "Marzo a mayo", "Agosto", "Noviembre a febrero" o "Todo el año". */
+export function textoRangoMeses(inicio: number, fin: number): string {
+  const nombre = (n: number) => MESES[n - 1];
+  if ((fin - inicio + 12) % 12 === 11) return 'Todo el año';
+  const t = inicio === fin ? nombre(inicio) : `${nombre(inicio)} a ${nombre(fin)}`;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}

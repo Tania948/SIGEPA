@@ -1133,3 +1133,109 @@ body.sin-scroll { overflow: hidden; }
   .mod-item { grid-template-columns: 1fr; }
   .mod-item__foto { width: 100%; }
 }
+
+/* ---------- Roles: recolector, investigador y administrador ---------- */
+.insignia--recolector { background: #eef1d9; color: #56661c; }
+.insignia--investigador { background: #e3ebf3; color: #2f5373; }
+.insignia--equipo { background: var(--c-tinta); color: var(--c-blanco); }
+
+.rol-zona { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; min-width: 260px; }
+.rol-zona > svg { color: var(--c-verde); margin-top: 2px; flex: none; }
+.rol-zona div { display: flex; flex-direction: column; gap: 4px; }
+.rol-zona strong { font-size: 15px; }
+[data-contenido] { display: flex; flex-direction: column; gap: 28px; }
+.rol-seccion { display: flex; flex-direction: column; gap: 16px; }
+.rol-trabajo { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.rol-formulario { padding: 28px; }
+.rol-formulario form { display: flex; flex-direction: column; gap: 20px; }
+.rol-formulario__acciones { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.campo--grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
+.campo--grupo legend { margin-bottom: 9px; }
+
+.opciones-chip { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcion-chip { position: relative; cursor: pointer; }
+.opcion-chip input { position: absolute; opacity: 0; }
+.opcion-chip span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--c-borde); border-radius: 100px; background: var(--c-blanco); font-size: 13px; }
+.opcion-chip input:checked + span { border-color: var(--c-verde); background: var(--c-verde-claro); color: var(--c-verde); font-weight: 600; }
+.opcion-chip input:focus-visible + span { outline: 2px solid var(--c-dorado); outline-offset: 2px; }
+.opcion-chip--medio input:checked + span { border-color: #c99a2e; background: #fbf0d6; color: #6f5210; }
+.opcion-chip--alto input:checked + span { border-color: var(--c-terracota); background: #f6e1d9; color: #8a3a24; }
+
+.rol-lista { display: flex; flex-direction: column; gap: 16px; }
+.rol-lista__encabezado { display: flex; flex-direction: column; gap: 12px; }
+.rol-tarjetas { display: flex; flex-direction: column; gap: 14px; }
+.rol-tarjetas--rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.rol-tarjeta { padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.rol-tarjeta--inactiva { opacity: .65; }
+.rol-tarjeta__encabezado { display: flex; gap: 12px; align-items: flex-start; }
+.rol-tarjeta__encabezado > div { flex: 1; min-width: 0; }
+.rol-tarjeta h3 { font-family: var(--f-serif); font-weight: 400; font-size: 21px; margin: 0 0 2px; color: var(--c-tinta); }
+.rol-tarjeta__acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.rol-tarjeta__nota { color: var(--c-terracota); display: flex; gap: 6px; align-items: center; }
+.btn--chico { height: 36px; padding: 0 14px; font-size: 13px; gap: 6px; }
+
+.estado-chip { flex: none; padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+.estado-chip--pendiente { background: #fbf0d6; color: #6f5210; }
+.estado-chip--validada { background: var(--c-verde-claro); color: var(--c-verde); }
+.estado-chip--rechazada { background: #f6e1d9; color: #8a3a24; }
+.nivel { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 100px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.nivel--bajo { background: var(--c-verde-claro); color: var(--c-verde); }
+.nivel--medio { background: #fbf0d6; color: #6f5210; }
+.nivel--alto { background: #f6e1d9; color: #8a3a24; }
+
+/* Calendario de temporada: alertas y crédito del recolector */
+.aviso-alerta { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-md); font-size: 13px; line-height: 1.5; margin: 0; }
+.aviso-alerta > svg { flex: none; margin-top: 2px; }
+.aviso-alerta--bajo { background: var(--c-verde-claro); color: var(--c-verde); }
+.aviso-alerta--medio { background: #fbf0d6; color: #6f5210; }
+.aviso-alerta--alto, .aviso-alerta--veda { background: #f6e1d9; color: #8a3a24; }
+.aviso-vedas { padding: 18px 22px; border-color: #ecc9bd; background: #fbefea; display: flex; flex-direction: column; gap: 6px; }
+.aviso-vedas h2 { display: flex; gap: 8px; align-items: center; color: #8a3a24; }
+.registro-credito svg { vertical-align: -2px; margin-right: 2px; }
+
+/* Paneles con cifras y barras */
+.metricas { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.metrica { padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; color: var(--c-tinta); }
+.metrica > svg { color: var(--c-verde); }
+.metrica strong { font-family: var(--f-serif); font-size: 32px; font-weight: 400; line-height: 1.1; }
+.metrica span { font-size: 13px; color: var(--c-gris); }
+a.metrica:hover { border-color: var(--c-verde); }
+.metrica--aviso { border-color: #e6c27a; background: #fdf7ea; }
+.rol-acciones { padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.rol-acciones h2, .rol-descargas h2, .rol-grafica h2 { display: flex; gap: 8px; align-items: center; }
+.rol-graficas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.rol-grafica { padding: 24px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.rol-grafica > .enlace { align-self: flex-start; }
+.barras { display: flex; flex-direction: column; gap: 8px; }
+.barra { display: grid; grid-template-columns: 150px 1fr 40px; gap: 10px; align-items: center; font-size: 13px; }
+.barra__etiqueta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra__pista { height: 10px; background: var(--c-crema); border-radius: 100px; overflow: hidden; }
+.barra__relleno { display: block; height: 100%; background: var(--c-verde); border-radius: 100px; }
+.barra__valor { text-align: right; font-variant-numeric: tabular-nums; color: var(--c-gris); }
+.rol-descargas { padding: 24px 28px; display: flex; flex-direction: column; gap: 12px; }
+.rol-descargas__lista { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Tablas del panel de administración */
+.barra-busqueda { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.barra-busqueda .entrada { flex: 1 1 240px; }
+.barra-busqueda .entrada:has(select) { flex: 0 1 230px; }
+.tabla-envoltura { overflow-x: auto; border: 1px solid var(--c-borde); border-radius: var(--r-xl); background: var(--c-blanco); }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla th { text-align: left; font-size: 12px; text-transform: uppercase; color: var(--c-gris); font-weight: 700; padding: 14px 16px; border-bottom: 1px solid var(--c-borde); background: var(--c-crema); }
+.tabla td { padding: 14px 16px; border-bottom: 1px solid var(--c-borde); vertical-align: middle; }
+.tabla tr:last-child td { border-bottom: 0; }
+.tabla__sub { display: block; margin-top: 3px; }
+.tabla .entrada--compacta { min-width: 210px; }
+
+/* Registro asistido y ficha de receta */
+.asistido { border-color: #c9d7e6; background: #f6f9fc; }
+.asistido .insignia { align-self: flex-start; }
+.receta-autor__asistido { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+
+@media (max-width: 960px) {
+  .rol-trabajo { grid-template-columns: 1fr; }
+  .rol-acciones { flex-direction: column; align-items: flex-start; }
+  .barra { grid-template-columns: 110px 1fr 34px; }
+  .rol-tarjetas--rejilla { grid-template-columns: 1fr; }
+  .rol-graficas { grid-template-columns: 1fr; }
+}

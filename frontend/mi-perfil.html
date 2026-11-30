@@ -22,9 +22,12 @@
         <h1 data-nombre></h1>
         <p class="perfil-card__lugar" data-lugar hidden></p>
         <p class="perfil-card__correo" data-correo></p>
+        <p class="perfil-card__lugar" data-datos-rol hidden></p>
       </div>
       <button class="btn btn--secundario" type="button" data-editar><i data-icon="pencil"></i>Editar perfil</button>
     </section>
+
+    <div data-banda-rol></div>
 
     <nav class="pestanas" aria-label="Mi perfil">
       <a href="mi-perfil.html" data-pestana="recetas">Mis recetas <span data-n-recetas></span></a>
@@ -76,6 +79,11 @@
           <div class="campo"><label for="p-apMat">Apellido materno</label><div class="entrada"><input id="p-apMat" name="apMat" maxlength="20"></div></div>
         </div>
         <div class="campo"><label for="p-email">Correo electrónico</label><div class="entrada"><input id="p-email" name="email" type="email" maxlength="40" required></div></div>
+        <div class="dos-columnas" data-campos-recolector hidden>
+          <div class="campo"><label for="p-estado">Estado donde recolectas</label><div class="entrada"><select id="p-estado" name="idEstado"></select><i data-icon="chevron-down"></i></div></div>
+          <div class="campo"><label for="p-zona">Zona de trabajo</label><div class="entrada"><input id="p-zona" name="zonaTrabajo" maxlength="80" placeholder="Región, ejido o comunidad"></div></div>
+        </div>
+        <div class="campo" data-campos-investigador hidden><label for="p-inst">Institución</label><div class="entrada"><input id="p-inst" name="institucion" maxlength="80"></div></div>
         <div class="dialogo__acciones">
           <button class="btn btn--secundario" type="button" data-cancelar>Cancelar</button>
           <button class="btn btn--primario" type="submit" value="guardar">Guardar cambios</button>
