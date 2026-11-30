@@ -49,11 +49,11 @@ def general():
     s=SVG(1480,1480)
     s.rect(300,36,930,1354,'SIGEPA — Plataforma gastronómica georreferenciada')
     L=[('CU01','Consultar mapa\ninteractivo','I',130),('CU02','Filtrar mapa','I',225),('CU03','Consultar receta','I',320),
-       ('CU04','Consultar ficha\nde ingrediente','P',415),('CU05','Consultar contenido\neducativo','P',510),
+       ('CU04','Consultar ficha\nde ingrediente','I',415),('CU05','Consultar contenido\neducativo','P',510),
        ('CU06','Registrarse e\niniciar sesión','I',640),('CU09','Contactar portador\no recolector','N',735),('CU10','Participar en el foro','P',830),
-       ('CU11','Reportar sobreconsumo','N',925),('CU12','Recibir alertas de\nveda y riesgo','P',1020),
-       ('CU07','Registrar receta\no saber','I',1170),('CU08','Registrar ingrediente\ny temporada','N',1290)]
-    R=[('CU14','Gestionar especies,\nvedas y riesgo','N',560),('CU15','Gestionar ubicaciones\ny restricciones','N',660),('CU16','Gestionar usuarios\ny roles','P',760),
+       ('CU11','Reportar sobreconsumo','N',925),('CU12','Recibir alertas de\nveda y riesgo','I',1020),
+       ('CU07','Registrar receta\no saber','I',1170),('CU08','Registrar ingrediente\ny temporada','I',1290)]
+    R=[('CU14','Gestionar especies,\nvedas y riesgo','I',560),('CU15','Gestionar ubicaciones\ny restricciones','I',660),('CU16','Gestionar usuarios\ny roles','I',760),
        ('CU13','Validar contenido','I',960)]
     cx=560; rx=970; pos={}
     for c,n,st,y in L: s.uc(cx,y,c,n,st); pos[c]=(cx,y)
@@ -82,36 +82,44 @@ def general():
 
 # ---------------- Diagrama de la versión 1.0 ----------------
 def v1():
-    s=SVG(1480,1240)
-    s.rect(300,36,930,1124,'SIGEPA versión 1.0 — casos de uso implementados')
+    s=SVG(1480,1440)
+    s.rect(300,36,930,1324,'SIGEPA versión 1.0 — casos de uso implementados')
     L=[('CU01','Consultar mapa\ninteractivo','I',130),('CU02','Filtrar mapa\n(búsqueda y filtros)','I',225),('CU03','Consultar receta','I',320),
-       ('CU04','Consultar ficha de ingrediente\n(calendario de temporada)','P',415),('CU05','Consultar contenido educativo\n(«Sobre el proyecto»)','P',510),
-       ('CU06','Registrarse e\niniciar sesión','I',650),('CU10','Participar en el foro\n(comentarios por receta)','P',745),
-       ('CU12','Recibir alertas de veda y riesgo\n(recomendaciones de cuidado)','P',840),('CU16','Gestionar usuarios y roles\n(cambio a portador)','P',935),
-       ('CU07','Registrar receta o saber\n(con consentimiento)','I',1070)]
+       ('CU04','Consultar ficha de ingrediente\n(calendario de temporada)','I',415),('CU05','Consultar contenido educativo\n(«Sobre el proyecto»)','P',510),
+       ('CU06','Registrarse e iniciar sesión\n(eligiendo su rol)','I',640),('CU10','Participar en el foro\n(comentarios por receta)','P',735),
+       ('CU12','Recibir alertas de veda y riesgo\n(avisos en Temporadas)','I',830),
+       ('CU07','Registrar receta o saber\n(propia o asistida)','I',1000),('CU08','Registrar ingrediente y temporada\n(«Mis registros»)','I',1120),
+       ('','Consultar el panel de investigación\n(indicadores y descargas)','C',1240)]
     C=[('','Usar el modo cocina','C',245),('','Consultar al asistente','C',320),('','Descargar datos abiertos','C',395),('','Guardar favoritos','C',735)]
-    R=[('CU13','Validar contenido\n(recetas y comentarios)','I',1070)]
+    R=[('CU13','Validar contenido (recetas,\nregistros y comentarios)','I',960),('CU14','Gestionar especies,\nvedas y riesgo (alertas)','I',1075),
+       ('CU15','Gestionar ubicaciones\ny restricciones','I',1175),('CU16','Gestionar usuarios\ny roles','I',1275)]
     cx=560; rx=970; pos={}
-    for c,n,st,y in L: s.uc(cx,y,c,n,st,w=330); pos[c]=(cx,y)
+    for c,n,st,y in L: s.uc(cx,y,c,n,st,w=330); pos[c or 'INV']=(cx,y)
     for i,(c,n,st,y) in enumerate(C): s.uc(rx,y,c,n,st,w=270,h=58); pos['C%d'%i]=(rx,y)
     for c,n,st,y in R: s.uc(rx,y,c,n,st,w=300); pos[c]=(rx,y)
-    V=(190,320); U=(190,795); P=(190,1070)
+    V=(190,320); U=(190,735); P=(190,1000); Rc=(190,1120); I=(190,1240)
     for c in ['CU01','CU02','CU03','CU04','CU05']: s.edge_uc(V[0]+24,V[1],*pos[c],'L',w=330)
-    for c in ['CU06','CU10','CU12','CU16']: s.edge_uc(U[0]+24,U[1],*pos[c],'L',w=330)
-    s.edge_uc(P[0]+24,P[1],*pos['CU07'],'L',w=330)
-    # complementarios: Visitante a C0..C2 pasando por arriba del cluster izquierdo -> se conectan desde el borde derecho de CU02/CU03/CU04? usar actor Visitante con línea punteada
+    for c in ['CU06','CU10','CU12']: s.edge_uc(U[0]+24,U[1],*pos[c],'L',w=330)
+    s.edge_uc(P[0]+24,P[1],*pos['CU07'],'L',w=330); s.edge_uc(Rc[0]+24,Rc[1],*pos['CU08'],'L',w=330)
+    s.edge_uc(I[0]+24,I[1],*pos['INV'],'L',w=330); s.edge_uc(I[0]+24,I[1]-6,*pos['CU07'],'L',w=330)
     s.add('<rect x="815" y="170" width="310" height="300" rx="10" fill="none" stroke="#1C4587" stroke-width="1.2" stroke-dasharray="4,4"/>')
     s.text(970,190,'Funciones complementarias',12,weight='bold',fill='#1C4587')
     s.text(970,455,'Actor: Visitante (y quienes heredan de él)',11,fill='#1C4587',italic=True)
     s.add('<rect x="815" y="690" width="310" height="110" rx="10" fill="none" stroke="#1C4587" stroke-width="1.2" stroke-dasharray="4,4"/>')
     s.text(970,785,'Actor: Usuario registrado',11,fill='#1C4587',italic=True)
-    s.actor(*V,'Visitante'); s.actor(*U,'Usuario\nregistrado'); s.actor(*P,'Portador(a)\nde saberes')
+    s.actor(*V,'Visitante'); s.actor(*U,'Usuario\nregistrado'); s.actor(*P,'Portador(a)\nde saberes'); s.actor(*Rc,'Recolector(a)'); s.actor(*I,'Investigador(a)')
     s.line(U[0],U[1]-40,V[0],V[1]+78,'#1C4587'); s.tri(V[0],V[1]+76,0,-1)
-    s.line(P[0],P[1]-40,U[0],U[1]+78,'#1C4587'); s.tri(U[0],U[1]+76,0,-1)
-    M=(1330,130); Mo=(1330,1070)
+    bx=70
+    for a in (P,Rc,I): s.line(a[0]-22,a[1],bx,a[1],'#1C4587')
+    s.line(bx,I[1],bx,U[1],'#1C4587'); s.line(bx,U[1],U[0]-26,U[1],'#1C4587'); s.tri(U[0]-24,U[1],1,0)
+    M=(1330,130); Mo=(1330,960); A=(1330,1175)
     s.edge_uc(M[0]-24,M[1],*pos['CU01'],'R',w=330)
     s.edge_uc(Mo[0]-24,Mo[1],*pos['CU13'],'R')
-    s.actor(*M,'Leaflet + OpenStreetMap\n/ Esri «sistema»'); s.actor(*Mo,'Moderador')
-    legend(s,190,1200,[('I','Implementado'),('P','Parcial'),('C','Función complementaria')])
+    for c in ['CU14','CU15','CU16']: s.edge_uc(A[0]-24,A[1],*pos[c],'R')
+    s.actor(*M,'Leaflet + OpenStreetMap\n/ Esri «sistema»'); s.actor(*Mo,'Moderador'); s.actor(*A,'Administrador(a)')
+    # el Administrador hereda del Moderador
+    s.line(A[0],A[1]-40,Mo[0],Mo[1]+78,'#1C4587'); s.tri(Mo[0],Mo[1]+76,0,-1)
+    s.text(765,1335,'El Investigador registra recetas de portadores que no usan la plataforma (registro asistido).',11,fill='#333',italic=True)
+    legend(s,190,1400,[('I','Implementado'),('P','Parcial'),('C','Función complementaria')])
     s.save('casos-uso-v1')
 general(); v1()

@@ -1,0 +1,18 @@
+flowchart LR
+  V["Visitante"]:::ent
+  U["Usuario<br/>registrado"]:::ent
+  P["Portador(a)<br/>de saberes"]:::ent
+  R["Recolector(a)"]:::ent
+  S(("0<br/>SIGEPA")):::proc
+  I["Investigador(a)"]:::ent
+  M["Moderador"]:::ent
+  A["Administrador(a)"]:::ent
+  V -- "búsquedas · preguntas<br/>⇄ mapa · recetas · costos · alertas" --- S
+  U -- "credenciales · comentarios · favoritos<br/>⇄ sesión · recetas guardadas" --- S
+  P -- "receta · ubicación · consentimiento<br/>⇄ estado de revisión" --- S
+  R -- "registro de temporada · fuente · fecha<br/>⇄ estado de revisión" --- S
+  S --- |"registro asistido · consentimiento<br/>⇄ indicadores · GeoJSON · CSV"| I
+  S --- |"dictamen<br/>⇄ recetas y registros pendientes"| M
+  S --- |"roles · alertas · restricciones<br/>⇄ resumen · usuarios · ubicaciones"| A
+  classDef ent fill:#F2F2F2,stroke:#1F4E79,stroke-width:1.5px
+  classDef proc fill:#1F4E79,color:#FFFFFF,stroke:#1F4E79,font-size:20px

@@ -1,0 +1,28 @@
+digraph DFD1 {
+  graph [rankdir=LR, splines=spline, nodesep=0.28, ranksep=1.5, fontname="Arial", bgcolor="white", pad=0.25, newrank=true];
+  node [fontname="Arial", fontsize=13];
+  edge [color="#1F4E79", fontname="Arial", fontsize=11, fontcolor="#1A1A1A", arrowsize=0.7, penwidth=1.2, dir=none];
+  node [shape=box, style="filled", fillcolor="#F2F2F2", color="#1F4E79", penwidth=1.6, width=1.9, height=0.6];
+  V [label="Visitante /\nUsuario"]; P [label="Portador(a)"]; I [label="Investigador(a)"]; R [label="Recolector(a)"]; M [label="Moderador"]; A [label="Administrador(a)"];
+  node [shape=circle, style=filled, fillcolor="#1F4E79", fontcolor="white", color="#1F4E79", fixedsize=true, width=1.45, fontsize=12];
+  P1 [label="1.0\nAutenticar"]; P2 [label="2.0\nConsultar\ny buscar"]; P5 [label="5.0\nComentar y\nfavoritos"]; P6 [label="6.0\nAsistente y\ntemporadas"];
+  P3 [label="3.0\nPublicar\nreceta"]; P7 [label="7.0\nDatos abiertos\ne indicadores"]; P8 [label="8.0\nRegistrar\ntemporada"]; P4 [label="4.0\nValidar\ncontenido"]; P9 [label="9.0\nAdministrar\nroles, alertas\ny ubicaciones"];
+  node [shape=record, style="filled,dashed", fillcolor="white", fontcolor="#1A1A1A", color="#1F4E79", fixedsize=false, width=2.6, height=0.5, fontsize=12];
+  D1 [label="D1|usuario · tipo_usuario\nrecolector · investigador"];
+  D4 [label="D4|comentario · favorito"];
+  D5 [label="D5|precios y temporadas\n(capa de dominio)"];
+  D2 [label="D2|receta · receta_ingrediente · paso\nregistro_asistido · ubicacion_restringida"];
+  D3 [label="D3|estado · municipio · region\nlengua · ingrediente"];
+  D6 [label="D6|registro_temporada\nalerta_ingrediente"];
+  {rank=same; V; P; I; R; M; A;}
+  {rank=same; P1; P2; P5; P6; P3; P7; P8; P4; P9;}
+  {rank=same; D1; D4; D5; D2; D3; D6;}
+  V -> P1 [label="credenciales / token"]; V -> P2 [label="filtros / resultados"]; V -> P5 [label="comentario, favorito"]; V -> P6 [label="mensaje / respuesta, alertas"];
+  P -> P3 [label="receta + consentimiento", dir=forward]; I -> P3 [label="registro asistido", dir=forward]; I -> P7 [label="solicitud / indicadores, CSV"];
+  R -> P8 [label="registro + fuente / estado"]; M -> P4 [label="dictamen / pendientes"]; A -> P9 [label="rol, alerta, restricción / resumen"];
+  P1 -> D1; P2 -> D2; P2 -> D3; P5 -> D4; P6 -> D2; P6 -> D5; P6 -> D6;
+  P3 -> D2 [dir=forward]; P3 -> D3 [dir=forward]; P7 -> D2; P7 -> D6; P8 -> D6 [dir=forward]; P8 -> D3 [dir=forward];
+  P4 -> D2; P4 -> D6; P9 -> D1; P9 -> D2; P9 -> D6 [dir=forward];
+  P1 -> P2 -> P5 -> P6 -> P3 -> P7 -> P8 -> P4 -> P9 [style=invis];
+  V -> P -> I -> R -> M -> A [style=invis];
+}
